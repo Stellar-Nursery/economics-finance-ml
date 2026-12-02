@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML5 人工神经网络基础 · 离线交互实验室</title>
+<style>
+:root {
+  --cream: #FDF8E8;
+  --paper: #FFFDF6;
+  --surface: #F5ECD9;
+  --ink: #3E2028;
+  --body: #4A4440;
+  --muted: #76675D;
+  --gold: #D4B48C;
+  --border: #D9CBB6;
+  --teal: #35665F;
+  --red: #974F4E;
+  --amber: #A66E38;
+  --blue: #2F5D8A;
+  --green: #2E6B3A;
+  --shadow: 0 6px 22px rgba(62,32,40,0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--body);
+  font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.55;
+}
+header {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 20px 28px 16px;
+  border-bottom: 3px solid var(--gold);
+}
+.header-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+header h1 {
+  margin: 0;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 28px;
+  letter-spacing: .04em;
+  color: var(--cream);
+}
+header .sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--gold);
+}
+.badge-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.badge {
+  background: rgba(212,180,140,0.16);
+  border: 1px solid rgba(212,180,140,0.45);
+  color: var(--cream);
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+nav.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #F6EEDB;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(62,32,40,0.05);
+}
+.tabs-inner {
+  max-width: 1260px;
+  margin: 0 auto;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 8px 18px;
+}
+.tab-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .15s;
+}
+.tab-btn:hover { background: rgba(53,102,95,0.09); }
+.tab-btn.active {
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--ink);
+}
+main {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 20px 18px 48px;
+}
+.panel { display: none; }
+.panel.active { display: block; }
+.card {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 72px;
+}
+.card h2 {
+  margin: 0 0 6px;
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 21px;
+  color: var(--ink);
+  scroll-margin-top: 72px;
+}
+.card .desc {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 140px;
+}
+.ctrl label {
+  font-size: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ctrl label span.val { color: var(--teal); font-family: ui-monospace, Menlo, monospace; }
+input[type=range] { accent-color: var(--teal); cursor: pointer; }
+select, button.btn {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+button.btn.primary {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+  font-weight: 600;
+}
+button.btn.primary:hover { filter: brightness(1.07); }
+button.btn.warn {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+}
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.kpi {
+  background: var(--surface);
+  border-left: 3px solid var(--teal);
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.kpi.red { border-left-color: var(--red); }
+.kpi.amber { border-left-color: var(--amber); }
+.kpi .k { font-size: 12px; color: var(--muted); }
+.kpi .v { font-size: 18px; font-weight: 700; color: var(--ink); font-family: ui-monospace, Menlo, monospace; }
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #FFFDF8;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.note {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: #FBF4E2;
+  border-left: 4px solid var(--gold);
+  border-radius: 6px;
+  font-size: 13.5px;
+}
+table.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  margin-top: 8px;
+}
+table.tbl th, table.tbl td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+table.tbl th {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+}
+table.tbl tr:nth-child(even) { background: #FAF4E6; }
+table.tbl td.num, table.tbl th.num { text-align: right; font-family: ui-monospace, Menlo, monospace; }
+.chk-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; }
+.chk-group label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.norm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.slice-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+}
+.slice-title { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.cells-4x4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+.cell {
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid rgba(62,32,40,0.12);
+  font-size: 10px;
+  line-height: 20px;
+  color: #fff;
+  font-weight: 700;
+}
+.formula-card {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.formula-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: var(--teal);
+}
+.math-wrap {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  overflow-x: auto;
+  font-size: 16px;
+  color: var(--ink);
+}
+footer {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 16px 18px 34px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>ML5 人工神经网络基础 · 离线交互实验室</h1>
+      <p class="sub">中山大学岭南学院《经济金融机器学习》 · 纯本地单文件运行 · 含 2023–2025 A 股实证数据</p>
+    </div>
+    <div class="badge-row">
+      <span class="badge">7 大互动模块</span>
+      <span class="badge">零外部网络依赖</span>
+      <span class="badge">原生 MathML 公式</span>
+      <span class="badge">36 个月真实 A 股输出</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="模块导航">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-tab="t1">1. 感知机与 XOR 折叠</button>
+    <button class="tab-btn" data-tab="t2">2. 激活函数与梯度衰减</button>
+    <button class="tab-btn" data-tab="t3">3. 反向传播与梯度检验</button>
+    <button class="tab-btn" data-tab="t4">4. 优化器峡谷与裁剪</button>
+    <button class="tab-btn" data-tab="t5">5. 正则化、早停与归一化</button>
+    <button class="tab-btn" data-tab="t6">6. A 股神经网络实证</button>
+    <button class="tab-btn" data-tab="t7">7. 核心公式速查</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ==================== TAB 1 ==================== -->
+<section id="t1" class="panel active">
+  <div class="card">
+    <h2 id="lab-1-1">1.1 单神经元微算例与超平面几何</h2>
+    <p class="desc">拖动输入和权重，先算加权和 w·x。加权和超过阈值 −b 时，净输入 z=w·x+b 大于零，阶跃输出 1。固定非零 w 并调整 b，可以观察分界线平移。</p>
+    <div class="controls">
+      <div class="ctrl"><label>x₁ <span class="val" id="v-nx1">1.5</span></label><input id="nx1" type="range" min="-2" max="2" step="0.1" value="1.5"></div>
+      <div class="ctrl"><label>x₂ <span class="val" id="v-nx2">-0.8</span></label><input id="nx2" type="range" min="-2" max="2" step="0.1" value="-0.8"></div>
+      <div class="ctrl"><label>w₁ <span class="val" id="v-nw1">0.8</span></label><input id="nw1" type="range" min="-2" max="2" step="0.1" value="0.8"></div>
+      <div class="ctrl"><label>w₂ <span class="val" id="v-nw2">-0.5</span></label><input id="nw2" type="range" min="-2" max="2" step="0.1" value="-0.5"></div>
+      <div class="ctrl"><label>偏置 b <span class="val" id="v-nb">-0.6</span></label><input id="nb" type="range" min="-2" max="2" step="0.1" value="-0.6"></div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <canvas id="c-neuron" width="560" height="330"></canvas>
+      </div>
+      <div>
+        <div class="kpi-strip">
+          <div class="kpi"><div class="k">净输入 z = w·x + b</div><div class="v" id="k-nz">1.000</div></div>
+          <div class="kpi"><div class="k">阶跃 I(z &gt; 0)</div><div class="v" id="k-nstep">1</div></div>
+          <div class="kpi"><div class="k">Sigmoid σ(z)</div><div class="v" id="k-nsig">0.731</div></div>
+          <div class="kpi"><div class="k">Tanh(z)</div><div class="v" id="k-ntanh">0.762</div></div>
+          <div class="kpi"><div class="k">ReLU max(0,z)</div><div class="v" id="k-nrelu">1.000</div></div>
+          <div class="kpi amber"><div class="k">原点到分界线距离 |b|/‖w‖</div><div class="v" id="k-ndist">0.636</div></div>
+        </div>
+        <div class="note" id="note-neuron">默认参数对应课件第 17 页微算例：x₁=1.5, x₂=-0.8, w₁=0.8, w₂=-0.5, b=-0.6，两项加权和为 1.2 + 0.4 = 1.6，加偏置后净输入 z = 1.0。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 id="lab-1-2">1.2 感知机在线学习：AND 收敛 vs XOR 震荡</h2>
+      <p class="desc">本例循环访问四点。若带符号分数 yᵢ(w·xᵢ+b) ≤ 0，就用该点同时更新 w 与 b。AND 严格可分，固定正步长时有限次更新即可分开；XOR 无法用一条直线分开。</p>
+      <div class="controls">
+        <select id="p-task">
+          <option value="AND">逻辑与 AND（线性可分）</option>
+          <option value="OR">逻辑或 OR（线性可分）</option>
+          <option value="XOR">逻辑异或 XOR（线性不可分）</option>
+        </select>
+        <div class="ctrl" style="min-width:110px;"><label>学习率 η <span class="val" id="v-peta">0.5</span></label><input id="p-eta" type="range" min="0.1" max="1.0" step="0.1" value="0.5"></div>
+        <button class="btn primary" id="p-step">单步更新</button>
+        <button class="btn" id="p-run10">连续 10 步</button>
+        <button class="btn" id="p-reset">重置</button>
+      </div>
+      <canvas id="c-perc" width="560" height="320"></canvas>
+      <div class="note" id="note-perc">点击“单步更新”观察当前遍历样本与参数变化。</div>
+    </div>
+
+    <div class="card">
+      <h2 id="lab-1-3">1.3 两层网络解决 XOR：隐藏空间坐标折叠</h2>
+      <p class="desc">两个隐藏单元的阈值画出两条平行直线。默认偏置把两个正类都映到隐藏坐标 (1,0)。改变偏置，观察输出直线还能分对几条记录。</p>
+      <div class="controls">
+        <div class="ctrl"><label>隐藏偏置 b₁ <span class="val" id="v-xb1">-0.5</span></label><input id="xb1" type="range" min="-1.8" max="0.2" step="0.1" value="-0.5"></div>
+        <div class="ctrl"><label>隐藏偏置 b₂ <span class="val" id="v-xb2">-1.5</span></label><input id="xb2" type="range" min="-2.2" max="-0.2" step="0.1" value="-1.5"></div>
+        <button class="btn" id="x-reset">恢复标准解</button>
+      </div>
+      <canvas id="c-xor" width="560" height="320"></canvas>
+      <div class="note" id="note-xor">标准解 b₁=-0.5, b₂=-1.5 时，输出层 y = I(h₁ - 2h₂ - 0.5 ≥ 0) 精确切出对角斜带。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 2 ==================== -->
+<section id="t2" class="panel">
+  <div class="card">
+    <h2 id="lab-2-1">2.1 六大激活函数及其导数联动对照</h2>
+    <p class="desc">移动净输入游标 z，实时比较 Sigmoid、Tanh、ReLU、Leaky ReLU、ELU 与 Softplus 的函数值与局部导数。</p>
+    <div class="controls">
+      <div class="ctrl" style="min-width:200px;"><label>探测点 z <span class="val" id="v-az">0.0</span></label><input id="az" type="range" min="-5" max="5" step="0.1" value="0"></div>
+      <div class="ctrl"><label>Leaky γ <span class="val" id="v-al">0.10</span></label><input id="al" type="range" min="0.01" max="0.30" step="0.01" value="0.10"></div>
+      <div class="ctrl"><label>ELU α <span class="val" id="v-ae">1.0</span></label><input id="ae" type="range" min="0.2" max="2.0" step="0.1" value="1.0"></div>
+    </div>
+    <canvas id="c-act" width="1160" height="350"></canvas>
+    <table class="tbl" id="tbl-act"></table>
+    <div class="controls"><div class="ctrl"><label>PReLU 负侧斜率 γ <span class="val" id="v-prelu">2.0</span></label><input id="prelu" type="range" min="-1" max="2" step="0.1" value="2"></div></div>
+    <div class="note" id="note-prelu"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 id="lab-2-2">2.2 深层链式连乘：梯度消失与梯度爆炸</h2>
+      <p class="desc">取标量链，各层导数按下列三种情形固定。改变每层权重绝对值 |w|，观察 L 层链式连乘后传回第一层的局部梯度连乘因子（对数纵轴，Sigmoid 0.25 为导数上界，Tanh 0.65 为非原点示例导数，其原点导数为 1）。</p>
+      <div class="controls">
+        <div class="ctrl"><label>层数 L <span class="val" id="v-vl">10</span></label><input id="vl" type="range" min="2" max="20" step="1" value="10"></div>
+        <div class="ctrl"><label>每层权重标度 |w| <span class="val" id="v-vw">1.00</span></label><input id="vw" type="range" min="0.5" max="1.8" step="0.05" value="1.00"></div>
+      </div>
+      <canvas id="c-vanish" width="560" height="310"></canvas>
+      <div class="note" id="note-vanish"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="lab-2-3">2.3 Softmax 概率变换与温度调节</h2>
+      <p class="desc">这里三类互斥，Softmax 同时处理三个 logit，概率和为 1。二分类可只用 Sigmoid 给出正类概率 p，另一类为 1−p；多标签任务可为每个标签分别用 Sigmoid。</p>
+      <div class="controls">
+        <div class="ctrl" style="min-width:105px;"><label>z₁ <span class="val" id="v-sz1">2.0</span></label><input id="sz1" type="range" min="-4" max="6" step="0.2" value="2.0"></div>
+        <div class="ctrl" style="min-width:105px;"><label>z₂ <span class="val" id="v-sz2">0.6</span></label><input id="sz2" type="range" min="-4" max="6" step="0.2" value="0.6"></div>
+        <div class="ctrl" style="min-width:105px;"><label>z₃ <span class="val" id="v-sz3">-0.4</span></label><input id="sz3" type="range" min="-4" max="6" step="0.2" value="-0.4"></div>
+        <div class="ctrl" style="min-width:115px;"><label>温度 T <span class="val" id="v-st">1.0</span></label><input id="st" type="range" min="0.2" max="3.0" step="0.1" value="1.0"></div>
+      </div>
+      <canvas id="c-soft" width="560" height="310"></canvas>
+      <div class="note" id="note-soft"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 3 ==================== -->
+<section id="t3" class="panel">
+  <div class="card">
+    <h2 id="lab-3-1">3.1 双输出小网络计算图：前向缓存与多路径反向相加</h2>
+    <p class="desc">对应课件第 71 页手算例：输入 x 经隐藏权重 w 与 ReLU 分向两个线性输出（目标均为 0，半平方损失和）。默认按更新前权重算齐 ∂L/∂w、∂L/∂v₁、∂L/∂v₂ 后同步更新三项权重，也可切换对照“固定 v₁, v₂ 仅更新 w”。</p>
+    <div class="controls">
+      <div class="ctrl"><label>输入 x <span class="val" id="v-bpx">2.0</span></label><input id="bpx" type="range" min="-3" max="3" step="0.2" value="2.0"></div>
+      <div class="ctrl"><label>隐藏权重 w <span class="val" id="v-bpw">0.5</span></label><input id="bpw" type="range" min="-1.5" max="1.5" step="0.1" value="0.5"></div>
+      <div class="ctrl"><label>支路 v₁ <span class="val" id="v-bpv1">1.0</span></label><input id="bpv1" type="range" min="-2" max="2" step="0.1" value="1.0"></div>
+      <div class="ctrl"><label>支路 v₂ <span class="val" id="v-bpv2">-0.5</span></label><input id="bpv2" type="range" min="-2" max="2" step="0.1" value="-0.5"></div>
+      <div class="ctrl"><label>学习率 η <span class="val" id="v-bpeta">0.10</span></label><input id="bpeta" type="range" min="0.02" max="0.40" step="0.02" value="0.10"></div>
+      <select id="bp-mode">
+        <option value="sync">三权重同步更新 (w, v₁, v₂)</option>
+        <option value="w_only">固定 v₁, v₂，仅更新 w</option>
+      </select>
+      <button class="btn" id="bp-reset">恢复课件默认</button>
+    </div>
+    <canvas id="c-bp" width="1160" height="330"></canvas>
+    <div class="kpi-strip" id="kpi-bp"></div>
+    <div class="note" id="note-bp"></div>
+  </div>
+
+  <div class="card">
+    <h2 id="lab-3-2">3.2 中心差分梯度检验：步长 ε 的 V 形曲线与 ReLU 折点失效</h2>
+    <p class="desc">双精度下 ε 过大受泰勒截断误差主导，ε 过小受浮点有效数字抵消主导；ReLU 在 z=0 没有唯一导数，中心差分不能验证约定的反向取值。</p>
+    <div class="controls">
+      <select id="gc-mode">
+        <option value="smooth">光滑点：Tanh / ReLU 正半轴 (z = 1.0)</option>
+        <option value="kink">不可导折点：ReLU 恰在 z = 0 处</option>
+      </select>
+      <div class="ctrl" style="min-width:200px;"><label>当前检验步长 log₁₀(ε) <span class="val" id="v-gceps">-6</span></label><input id="gceps" type="range" min="-14" max="-1" step="1" value="-6"></div>
+    </div>
+    <canvas id="c-gc" width="1160" height="320"></canvas>
+    <div class="note" id="note-gc"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4 ==================== -->
+<section id="t4" class="panel">
+  <div class="card">
+    <h2 id="lab-4-1">4.1 二次损失面上的精确梯度：GD、Momentum、RMSprop 与 Adam 的轨迹</h2>
+    <p class="desc">使用同一确定性精确梯度，在二次峡谷 L(w₁,w₂) = 0.5 w₁² + 0.5 κ w₂² 上按真实未截断坐标迭代并计算损失。步长分别为 GD = 1.0η，Momentum = 0.7η (μ=0.82)，RMSprop = 2.2η (α=0.9)，Adam = 3.0η (β=0.9/0.99)。普通梯度下降（GD）的陡壁坐标每步乘 1−κη；κ·η &gt; 2 时发散。四条曲线采用不同步长，仅比较这些设定下的轨迹。</p>
+    <div class="controls">
+      <div class="ctrl"><label>曲率比 κ <span class="val" id="v-ok">18</span></label><input id="ok" type="range" min="4" max="30" step="2" value="18"></div>
+      <div class="ctrl"><label>基础步长 η <span class="val" id="v-olr">0.08</span></label><input id="olr" type="range" min="0.02" max="0.12" step="0.01" value="0.08"></div>
+      <div class="ctrl"><label>迭代步数 <span class="val" id="v-ostep">35</span></label><input id="ostep" type="range" min="5" max="60" step="5" value="35"></div>
+    </div>
+    <div class="grid-2">
+      <canvas id="c-opt" width="560" height="330"></canvas>
+      <canvas id="c-opt-loss" width="560" height="330"></canvas>
+    </div>
+    <div class="kpi-strip" id="kpi-opt"></div>
+    <div class="note" id="note-opt"></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 id="lab-4-2">4.2 梯度裁剪几何：逐坐标裁剪与全局范数裁剪</h2>
+      <p class="desc">拖动原始梯度向量 (g₁,g₂) 与阈值 θ，按值裁剪将每个坐标截入允许区间，方向可能改变。全局范数裁剪对非零向量按同一正数缩放，保留原梯度方向。</p>
+      <div class="controls">
+        <div class="ctrl" style="min-width:110px;"><label>g₁ <span class="val" id="v-cg1">4.5</span></label><input id="cg1" type="range" min="-6" max="6" step="0.3" value="4.5"></div>
+        <div class="ctrl" style="min-width:110px;"><label>g₂ <span class="val" id="v-cg2">1.5</span></label><input id="cg2" type="range" min="-6" max="6" step="0.3" value="1.5"></div>
+        <div class="ctrl" style="min-width:110px;"><label>阈值 θ <span class="val" id="v-cth">2.0</span></label><input id="cth" type="range" min="0.5" max="4.0" step="0.25" value="2.0"></div>
+      </div>
+      <canvas id="c-clip" width="560" height="300"></canvas>
+      <div class="note" id="note-clip"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="lab-4-3">4.3 学习率调度策略对比</h2>
+      <p class="desc">比较常数、阶跃衰减、余弦退火与线性 Warm-up + 余弦衰减在总轮数 T 内的步长演变。</p>
+      <div class="controls">
+        <div class="ctrl"><label>初始学习率 η₀ <span class="val" id="v-lr0">0.003</span></label><input id="lr0" type="range" min="0.001" max="0.010" step="0.001" value="0.003"></div>
+        <div class="ctrl"><label>Warm-up 轮数 <span class="val" id="v-lrw">10</span></label><input id="lrw" type="range" min="2" max="25" step="1" value="10"></div>
+      </div>
+      <canvas id="c-lrs" width="560" height="300"></canvas>
+      <div class="note">本讲 A 股模型在验证集比较候选后固定采用常数学习率 η = 0.003；大参数深度网络常结合 Warm-up 防止初期梯度不稳定。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 5 ==================== -->
+<section id="t5" class="panel">
+  <div class="grid-2">
+    <div class="card">
+      <h2 id="lab-5-1">5.1 早停（Early Stopping）：最佳快照与停止轮次分离</h2>
+      <p class="desc">在合成曲线上调整 patience 与过拟合强度，观察最佳轮与停训轮。蓝线为训练误差，红线为验证误差；实线截至停训轮，后续虚线表示假设继续训练的误差。</p>
+      <div class="controls">
+        <div class="ctrl"><label>patience <span class="val" id="v-esp">10</span></label><input id="esp" type="range" min="3" max="20" step="1" value="10"></div>
+        <div class="ctrl"><label>过拟合强度 <span class="val" id="v-eso">1.0</span></label><input id="eso" type="range" min="0.3" max="2.0" step="0.1" value="1.0"></div>
+      </div>
+      <canvas id="c-es" width="560" height="300"></canvas>
+      <div class="note" id="note-es"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="lab-5-2">5.2 Dropout 反向缩放 &amp; AdamW 解耦权重衰减</h2>
+      <p class="desc">左侧抽样观察单个激活除以保留率后如何保持期望。右侧取两轴相等的权重、同一名义衰减系数，并固定二阶矩分母，只比较惩罚步的相对长度。真实耦合 Adam 会把含惩罚的梯度写入两个矩。</p>
+      <div class="controls">
+        <div class="ctrl"><label>PyTorch 丢弃率 p <span class="val" id="v-dp">0.20</span></label><input id="dp" type="range" min="0.1" max="0.6" step="0.05" value="0.20"></div>
+        <button class="btn primary" id="dp-roll">重新抽样掩码</button>
+        <div class="ctrl"><label>固定二阶矩比 v₁/v₂ <span class="val" id="v-awr">25</span></label><input id="awr" type="range" min="1" max="100" step="1" value="25"></div>
+      </div>
+      <canvas id="c-reg" width="560" height="300"></canvas>
+      <div class="note" id="note-reg"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="lab-5-3">5.3 四类归一化（BN / LN / IN / GN）张量统计聚合维度对比</h2>
+    <p class="desc">展示 4 个样本（N=4）、4 个通道/特征（C=4）、每通道 4 个位置（L=4）的小张量。同色单元格表示在同一次均值/方差计算中被归为一组的元素。</p>
+    <div class="controls">
+      <button class="btn primary norm-btn" data-norm="BN">Batch Norm（跨样本 N, L）</button>
+      <button class="btn norm-btn" data-norm="LN">Layer Norm（单样本内 C, L）</button>
+      <button class="btn norm-btn" data-norm="IN">Instance Norm（单样本单通道 L）</button>
+      <button class="btn norm-btn" data-norm="GN">Group Norm（单样本分 2 组）</button>
+    </div>
+    <div class="norm-grid" id="norm-grid"></div>
+    <div class="note" id="note-norm"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 6 ==================== -->
+<section id="t6" class="panel">
+  <div class="card">
+    <h2 id="lab-6-1">6.1 教学测试期（2023–2025，36 个月，128,148 预测 / 127,949 可评）总榜与逐月 Rank IC</h2>
+    <p class="desc">每月在同一有标签截面分别给预测与实际收益排名（并列取平均名次），对两组秩计算 Pearson 相关，再将有效月份等权平均，得到平均 Rank IC。表中数据来自本讲 <code>output/stock-model-metrics.csv</code> 与 <code>output/stock-monthly-metrics.csv</code> 真实输出（<code>EP_score</code> 仅提供排序分数，收益误差留空；<code>FrozenMean</code> 为截面常数，Rank IC 无定义）。</p>
+    <div class="controls">
+      <div class="chk-group" id="stock-chks"></div>
+    </div>
+    <div class="grid-2">
+      <canvas id="c-scatter" width="560" height="320"></canvas>
+      <canvas id="c-monthly" width="560" height="320"></canvas>
+    </div>
+    <table class="tbl" id="tbl-stock"></table>
+    <div class="note"><b>测试期结果：</b>本次入选正则化 MLP 配置的测试 MSE 最低（0.020337，月度 Rank IC 在 20/36 个月高于浅层、23/36 个月高于未正则深层；月度 MSE 更低分别为 19/36、24/36 个月），但在横截面排序上 <b>RF 平均 Rank IC 最高（0.0918）且有 26/36 个月高于正则化 MLP</b>；单因子 <code>EP_OLS</code> / <code>EP_score</code> 均值虽较低（0.0530），但月度标准差最小（0.0806）且 29/36 月 Rank IC 为正——均值更高并不等同于月度波动更小。</div>
+  </div>
+
+  <div class="card">
+    <h2 id="lab-6-2">6.2 初次训练统一 eval 曲线（按入选 candidate_id 筛选，辨认最佳轮与停训轮）</h2>
+    <p class="desc">来自 <code>output/mlp-curves.csv</code> 与 <code>output/selected.json</code>（仅取入选配置 <code>stage=initial_train</code>）：虚线为 eval 模式全训练集 MSE，实线为同模式验证集 MSE。</p>
+    <div class="controls">
+      <select id="cv-model">
+        <option value="MLP_regularized">MLP_regularized:c007 (36→32→16→1, 1,777参)</option>
+        <option value="MLP_deep">MLP_deep:c001 (36→16→8→1, 737参)</option>
+        <option value="MLP_shallow">MLP_shallow:c003 (36→16→1, 609参)</option>
+      </select>
+    </div>
+    <div class="grid-2">
+      <canvas id="c-curves" width="560" height="305"></canvas>
+      <div>
+        <table class="tbl" id="tbl-curves"></table>
+        <div class="note" id="note-curves" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="lab-6-3">6.3 候选验证分布（74 条具收益 MSE 候选）与随机种子 42/43/44 敏感性（9 条结果）</h2>
+    <p class="desc">总清单共 75 条。71 个可调配置分别在各模型族内按验证 MSE 选择，4 个固定基准直接评价。左图展示 <code>output/stock-tuning-grid.csv</code> 中全部 74 条有收益 MSE 的条目（<code>EP_score</code> 仅排序，不计 MSE）；右图展示 <code>output/seed-sensitivity.csv</code> 中三类入选 MLP 切换种子 42/43/44 的 9 条测试结果，主榜严格报告主种子 42。</p>
+    <div class="grid-2">
+      <canvas id="c-tuning" width="560" height="330"></canvas>
+      <canvas id="c-seeds" width="560" height="330"></canvas>
+    </div>
+    <div class="note">正则化入选配置（<code>32→16</code>、1,777 参、23 轮，验证 MSE 0.020192）与未正则深层入选配置（<code>16→8</code>、737 参、12 轮，验证 MSE 0.020239）同时改变了宽度、轮数与正则设置。固定入选配置切换种子 42/43/44 时，正则化 MLP 测试 MSE 落在 0.020337–0.020378，平均 Rank IC 落在 0.0814–0.0826。</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 id="lab-6-4">6.4 真实个股前向追踪器（5 只股票的 12 条股票—月份记录 × 3 类 MLP）</h2>
+      <p class="desc">来自 <code>output/examples.json</code>：追踪单条股票—月份记录在信号日形成特征后，经隐藏层激活、标准化输出与全精度逆变换还原持有期（进场开盘至出场开盘）预测收益率的全过程。</p>
+      <div class="controls">
+        <select id="ex-stock"></select>
+        <select id="ex-model">
+          <option value="MLP_regularized">MLP_regularized</option>
+          <option value="MLP_deep">MLP_deep</option>
+          <option value="MLP_shallow">MLP_shallow</option>
+        </select>
+      </div>
+      <canvas id="c-ex" width="560" height="285"></canvas>
+      <div class="kpi-strip" id="kpi-ex"></div>
+      <div class="note" id="note-ex"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="lab-6-5">6.5 基础特征联动重建响应曲线（PDP &amp; 12 条个股记录 ICE）</h2>
+      <p class="desc">来自 <code>output/response-profiles.json</code>：改变一个基础字段并重建派生列，比较五个模型在固定的 256 条训练背景记录上的平均响应（PDP），以及正则化 MLP 对 5 只股票的 12 条展示记录的个体响应（ICE）。每条线连接实际计算的网格点。即使替换值处于边际 5%–95% 分位之间，与其他字段的组合仍可能在历史样本中少见。</p>
+      <div class="controls">
+        <select id="rp-field">
+          <option value="ep_neutral_z">行业中性化 EP (ep_neutral_z)</option>
+          <option value="ln_mv">对数市值 (ln_mv)</option>
+          <option value="float_ratio">流通股比例 (float_ratio)</option>
+        </select>
+      </div>
+      <canvas id="c-rp" width="560" height="315"></canvas>
+      <div class="note" id="note-rp"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 7 ==================== -->
+<section id="t7" class="panel">
+  <div class="card">
+    <h2 id="lab-formulas">核心数学公式与课堂速查卡（原生 MathML 渲染）</h2>
+    <p class="desc">本页全部公式采用浏览器原生 MathML 排版，离线打开即清晰呈现，便于随时对照推导与代码维度。</p>
+    <div class="grid-2">
+      <div class="formula-card">
+        <h3>1. 数据生成与误差三项分解</h3>
+        <div class="math-wrap">
+          <math display="block"><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>)</mo><mo>+</mo><msub><mi>&#x03B5;</mi><mi>i</mi></msub><mo>,</mo><mspace width="1.2em"/><mi mathvariant="double-struck">E</mi><mo>[</mo><msup><mrow><mo>(</mo><mi>Y</mi><mo>&#x2212;</mo><msub><mover><mi>f</mi><mo>^</mo></mover><mi>D</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo><mo>=</mo><msup><mi>Bias</mi><mn>2</mn></msup><mo>+</mo><mi>Var</mi><mo>+</mo><mi>Var</mi><mo>(</mo><mi>&#x03B5;</mi><mo>)</mo></mrow></math>
+        </div>
+        <p style="font-size:13px;margin:4px 0 0;">在固定特征处，对不同训练样本与独立测试观测取期望。更高容量可能降低偏差、增加方差；本例没有单独估计股票误差中噪声所占比例。</p>
+      </div>
+
+      <div class="formula-card">
+        <h3>2. 感知机损失与逐样本更新</h3>
+        <div class="math-wrap">
+          <math display="block"><mrow><mi>L</mi><mo>(</mo><mi mathvariant="bold">w</mi><mo>,</mo><mi>b</mi><mo>)</mo><mo>=</mo><mo>&#x2212;</mo><munder><mo>&#x2211;</mo><mrow><mi>i</mi><mo>&#x2208;</mo><mi mathvariant="script">M</mi></mrow></munder><msub><mi>y</mi><mi>i</mi></msub><mo>(</mo><mi>b</mi><mo>+</mo><msup><mi mathvariant="bold">w</mi><mo>&#x2032;</mo></msup><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub><mo>)</mo><mo>,</mo><mspace width="1em"/><mi mathvariant="bold">w</mi><mo>&#x2190;</mo><mi mathvariant="bold">w</mi><mo>+</mo><mi>&#x03B7;</mi><msub><mi>y</mi><mi>i</mi></msub><msub><mi mathvariant="bold">x</mi><mi>i</mi></msub></mrow></math>
+        </div>
+        <p style="font-size:13px;margin:4px 0 0;">M 收集带符号分数非正的点。图 1.2 逐样本更新 w 与 b；有限严格可分数据、固定正步长下，在线感知机仅需有限次更新。</p>
+      </div>
+
+      <div class="formula-card">
+        <h3>3. 多层前向传播与通用近似</h3>
+        <div class="math-wrap">
+          <math display="block"><mrow><msup><mi mathvariant="bold">z</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup><mo>=</mo><msup><mi mathvariant="bold">W</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup><msup><mi mathvariant="bold">a</mi><mrow><mo>(</mo><mi>l</mi><mo>&#x2212;</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>+</mo><msup><mi mathvariant="bold">b</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup><mo>,</mo><mspace width="1.2em"/><msup><mi mathvariant="bold">a</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup><mo>=</mo><msup><mi>f</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup><mo>(</mo><msup><mi mathvariant="bold">z</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup><mo>)</mo></mrow></math>
+        </div>
+        <p style="font-size:13px;margin:4px 0 0;">PyTorch 按行计算 XWᵀ+1bᵀ。多层仿射复合仍是仿射映射；在紧集上，对任意连续目标与任意正误差容限，带偏置、采用连续且非多项式激活的单隐藏层网络可凭足够宽度一致逼近。</p>
+      </div>
+
+      <div class="formula-card">
+        <h3>4. 反向误差与权重梯度</h3>
+        <div class="math-wrap">
+          <math display="block"><mrow><msup><mi mathvariant="bold">&#x03B4;</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup><mo>=</mo><msup><mrow><mo>(</mo><msup><mi mathvariant="bold">W</mi><mrow><mo>(</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>)</mo></mrow><mo>&#x2032;</mo></msup><msup><mi mathvariant="bold">&#x03B4;</mi><mrow><mo>(</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>&#x2299;</mo><msup><mi>f</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo><mo>&#x2032;</mo></mrow></msup><mo>(</mo><msup><mi mathvariant="bold">z</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup><mo>)</mo><mo>,</mo><mspace width="1em"/><mfrac><mrow><mo>&#x2202;</mo><mi>L</mi></mrow><mrow><mo>&#x2202;</mo><msup><mi mathvariant="bold">W</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup></mrow></mfrac><mo>=</mo><msup><mi mathvariant="bold">&#x03B4;</mi><mrow><mo>(</mo><mi>l</mi><mo>)</mo></mrow></msup><msup><mrow><mo>(</mo><msup><mi mathvariant="bold">a</mi><mrow><mo>(</mo><mi>l</mi><mo>&#x2212;</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>)</mo></mrow><mo>&#x2032;</mo></msup></mrow></math>
+        </div>
+        <p style="font-size:13px;margin:4px 0 0;">逐元素激活适用 Hadamard 积；Softmax 各输出存在交叉导数，配交叉熵见第 60 页化简为 δ = ŷ − y；同批数据反向传播开销与一次前向同阶。</p>
+      </div>
+
+      <div class="formula-card">
+        <h3>5. 常用激活导数与初始化配对</h3>
+        <div class="math-wrap">
+          <math display="block"><mrow><msup><mi>&#x03C3;</mi><mo>&#x2032;</mo></msup><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>&#x03C3;</mi><mo>(</mo><mn>1</mn><mo>&#x2212;</mo><mi>&#x03C3;</mi><mo>)</mo><mo>&#x2264;</mo><mn>0.25</mn><mo>,</mo><mspace width="1em"/><mi>He:</mi><mspace width="0.3em"/><mi>w</mi><mo>&#x223C;</mo><mi mathvariant="script">N</mi><mo>(</mo><mn>0</mn><mo>,</mo><mfrac><mn>2</mn><msub><mi>n</mi><mi>in</mi></msub></mfrac><mo>)</mo></mrow></math>
+        </div>
+        <p style="font-size:13px;margin:4px 0 0;">对称净输入 z 经过 ReLU 后，二阶原点矩 E[ReLU(z)²]=E[z²]/2。He 初始化取权重方差 2/fan_in；本例隐藏层用 Kaiming 均匀分布，输出层用 Xavier 均匀分布。</p>
+      </div>
+
+      <div class="formula-card">
+        <h3>6. Dropout 反向缩放与批量归一化（BN）</h3>
+        <div class="math-wrap">
+          <math display="block"><mrow><mover><mi mathvariant="bold">a</mi><mo>~</mo></mover><mo>=</mo><mfrac><mrow><mi mathvariant="bold">a</mi><mo>&#x2299;</mo><mi mathvariant="bold">m</mi></mrow><msub><mi>p</mi><mi>keep</mi></msub></mfrac><mo>,</mo><mspace width="1.2em"/><msub><mover><mi>x</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>&#x2212;</mo><msub><mi>&#x03BC;</mi><mi mathvariant="script">B</mi></msub></mrow><msqrt><mrow><msubsup><mi>&#x03C3;</mi><mi mathvariant="script">B</mi><mn>2</mn></msubsup><mo>+</mo><mi>&#x03F5;</mi></mrow></msqrt></mfrac><mo>,</mo><mspace width="0.8em"/><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>&#x03B3;</mi><msub><mover><mi>x</mi><mo>^</mo></mover><mi>i</mi></msub><mo>+</mo><mi>&#x03B2;</mi></mrow></math>
+        </div>
+        <p style="font-size:13px;margin:4px 0 0;">验证与测试必须切换 <code>model.eval()</code>：关闭 Dropout 掩码并冻结 BN 运行均值与方差。</p>
+      </div>
+
+      <div class="formula-card">
+        <h3>7. L2/L1 惩罚与 AdamW 解耦衰减</h3>
+        <div class="math-wrap">
+          <math display="block"><mrow><munder><mi>min</mi><mi mathvariant="bold">W</mi></munder><mspace width="0.3em"/><mi>L</mi><mo>(</mo><mi mathvariant="bold">W</mi><mo>)</mo><mo>+</mo><msub><mi>&#x03BB;</mi><mn>1</mn></msub><msub><mrow><mo>&#x2016;</mo><mi mathvariant="bold">W</mi><mo>&#x2016;</mo></mrow><mn>1</mn></msub><mo>+</mo><msub><mi>&#x03BB;</mi><mn>2</mn></msub><msubsup><mrow><mo>&#x2016;</mo><mi mathvariant="bold">W</mi><mo>&#x2016;</mo></mrow><mn>2</mn><mn>2</mn></msubsup></mrow></math>
+        </div>
+        <p style="font-size:13px;margin:4px 0 0;">将 W 视为受罚参数向量。损失对应负对数似然时，各坐标的独立高斯或拉普拉斯先验分别给出 L2 或 L1 惩罚。AdamW 单独衰减线性权重。</p>
+      </div>
+
+      <div class="formula-card">
+        <h3>8. 股票目标标准化与收益还原</h3>
+        <div class="math-wrap">
+          <math display="block"><mrow><mover><mi>y</mi><mo>^</mo></mover><mo>=</mo><msub><mi>&#x03BC;</mi><mi>y</mi></msub><mo>+</mo><msub><mi>&#x03C3;</mi><mi>y</mi></msub><msup><mover><mi>y</mi><mo>^</mo></mover><mi>std</mi></msup><mo>,</mo><mspace width="1em"/><msub><mi>&#x03BC;</mi><mrow><mi>y</mi><mo>,</mo><mi>final</mi></mrow></msub><mo>≈</mo><mn>0.00736</mn><mo>,</mo><mspace width="0.5em"/><msub><mi>&#x03C3;</mi><mrow><mi>y</mi><mo>,</mo><mi>final</mi></mrow></msub><mo>≈</mo><mn>0.13911</mn></mrow></math>
+        </div>
+        <p style="font-size:13px;margin:4px 0 0;">均值与标准差仅由训练集成熟样本估计。上式的小数是保留 5 位的展示近似值；逆变换时直接读取 <code>interaction-data.json</code> 中未另行舍入的训练统计量，再对结果取舍。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>《经济金融机器学习》· ML5 人工神经网络基础 · 中山大学岭南学院 刘晓彬 副教授</span>
+  <span>离线单文件实验室 · 数据源：配套材料/ML5-课堂材料/output/</span>
+</footer>
+
+<script>
+const REAL_DATA = {"months":["202301","202302","202303","202304","202305","202306","202307","202308","202309","202310","202311","202312","202401","202402","202403","202404","202405","202406","202407","202408","202409","202410","202411","202412","202501","202502","202503","202504","202505","202506","202507","202508","202509","202510","202511","202512"],"target_scaler":{"mu_init":0.005670000651868576,"sigma_init":0.136190883568749,"mu_final":0.007362595313916614,"sigma_final":0.13910588203704657},"model_metrics":[{"model":"MLP_shallow","n_predict":128148,"n_evaluable":127949,"mse":0.020398,"rmse":0.142823,"r2":0.00325,"mean_ic":0.06138,"mean_rank_ic":0.07571,"n_rank_ic_months":36},{"model":"MLP_deep","n_predict":128148,"n_evaluable":127949,"mse":0.020351,"rmse":0.142658,"r2":0.005561,"mean_ic":0.06075,"mean_rank_ic":0.07493,"n_rank_ic_months":36},{"model":"MLP_regularized","n_predict":128148,"n_evaluable":127949,"mse":0.020337,"rmse":0.142609,"r2":0.006241,"mean_ic":0.06678,"mean_rank_ic":0.08145,"n_rank_ic_months":36},{"model":"RF","n_predict":128148,"n_evaluable":127949,"mse":0.020349,"rmse":0.142649,"r2":0.005675,"mean_ic":0.07223,"mean_rank_ic":0.09176,"n_rank_ic_months":36},{"model":"Ridge","n_predict":128148,"n_evaluable":127949,"mse":0.020381,"rmse":0.142761,"r2":0.004113,"mean_ic":0.06716,"mean_rank_ic":0.08154,"n_rank_ic_months":36},{"model":"OLS","n_predict":128148,"n_evaluable":127949,"mse":0.020338,"rmse":0.142611,"r2":0.006206,"mean_ic":0.07251,"mean_rank_ic":0.08633,"n_rank_ic_months":36},{"model":"EP_OLS","n_predict":128148,"n_evaluable":127949,"mse":0.020461,"rmse":0.14304,"r2":0.000218,"mean_ic":0.0239,"mean_rank_ic":0.05301,"n_rank_ic_months":36},{"model":"EP_score","n_predict":128148,"n_evaluable":127949,"mse":null,"rmse":null,"r2":null,"mean_ic":0.0239,"mean_rank_ic":0.05301,"n_rank_ic_months":36},{"model":"FrozenMean","n_predict":128148,"n_evaluable":127949,"mse":0.020465,"rmse":0.143056,"r2":0.0,"mean_ic":null,"mean_rank_ic":null,"n_rank_ic_months":0}],"monthly":{"MLP_regularized":{"rank_ic":[0.2049,-0.00343,-0.05739,0.29989,0.11336,0.06,0.20891,0.20193,0.13521,0.27112,0.16506,-0.15515,-0.37282,0.25819,-0.13617,0.13506,-0.06128,0.01472,0.1236,0.09636,0.1362,0.2769,-0.16879,0.18744,0.14947,0.1755,0.14774,0.28325,0.14497,0.06326,-0.19784,-0.0517,0.26955,0.08502,-0.16035,0.08934],"mse":[0.007633,0.014572,0.017331,0.009276,0.011036,0.009801,0.008886,0.005499,0.008733,0.015689,0.012928,0.051016,0.019393,0.014731,0.013881,0.007328,0.014327,0.009924,0.010439,0.170645,0.040789,0.025793,0.016892,0.009017,0.020352,0.009815,0.011256,0.010509,0.015093,0.017044,0.031349,0.019193,0.009112,0.010306,0.020378,0.025844]},"MLP_deep":{"rank_ic":[0.14166,-0.0158,-0.08525,0.29095,0.13202,0.01598,0.16644,0.17998,0.15191,0.24926,0.15043,-0.23218,-0.33588,0.24619,-0.1381,0.14493,-0.05253,0.04056,0.0868,0.08352,0.1817,0.23901,-0.18334,0.16604,0.15694,0.1496,0.1323,0.23996,0.17799,0.04775,-0.12376,0.01177,0.20997,0.0528,-0.08996,0.10781],"mse":[0.007692,0.01463,0.01738,0.009279,0.011031,0.009837,0.008915,0.00551,0.008716,0.015681,0.012875,0.051094,0.019434,0.014727,0.013922,0.007304,0.01432,0.009906,0.010497,0.170733,0.040668,0.025872,0.016905,0.009072,0.020394,0.009824,0.011267,0.010544,0.015085,0.017096,0.031354,0.019145,0.009142,0.01032,0.020296,0.025848]},"MLP_shallow":{"rank_ic":[0.16728,0.00555,-0.09429,0.29236,0.0738,0.04649,0.19305,0.14927,0.14166,0.24077,0.17802,-0.1861,-0.32702,0.20735,-0.11502,0.13218,-0.03778,0.02027,0.10522,0.12322,0.11926,0.23866,-0.15914,0.19029,0.13162,0.14071,0.14255,0.22572,0.17302,0.07188,-0.11183,-0.01813,0.22858,0.03293,-0.11041,0.11369],"mse":[0.007742,0.014542,0.017272,0.00924,0.011251,0.00977,0.008636,0.005499,0.008615,0.015857,0.012723,0.050089,0.019794,0.014991,0.01387,0.007189,0.013915,0.00993,0.010199,0.172509,0.040417,0.026046,0.016635,0.009029,0.02074,0.009854,0.011103,0.010646,0.015393,0.017289,0.031837,0.019231,0.009123,0.010199,0.020575,0.026214]},"RF":{"rank_ic":[0.23813,0.07313,-0.0532,0.31901,0.17579,0.1031,0.22807,0.14598,0.07401,0.31708,0.17261,-0.12128,-0.42417,0.29729,-0.13612,0.10822,-0.05826,0.01824,0.13835,0.06851,0.14763,0.31957,-0.14935,0.21685,0.13013,0.17147,0.15935,0.27504,0.13536,0.04975,-0.17351,-0.02965,0.28271,0.10907,-0.13322,0.1077],"mse":[0.007642,0.014447,0.017206,0.009276,0.011033,0.009709,0.008768,0.005525,0.008748,0.015759,0.012944,0.05049,0.019588,0.014761,0.013837,0.007307,0.01416,0.009901,0.010281,0.171771,0.040706,0.025863,0.016712,0.009003,0.020527,0.009829,0.011181,0.010541,0.01524,0.017129,0.031461,0.019201,0.009096,0.0102,0.020398,0.025951]},"OLS":{"rank_ic":[0.19464,0.02361,-0.10924,0.33607,0.14735,0.02051,0.21563,0.18898,0.16685,0.321,0.16168,-0.25664,-0.37777,0.27975,-0.15403,0.12158,-0.05645,0.0247,0.12129,0.09548,0.18417,0.29672,-0.17886,0.22298,0.17883,0.14678,0.14771,0.26564,0.1846,0.05807,-0.12825,-0.02068,0.22349,0.07054,-0.11821,0.10926],"mse":[0.00765,0.014555,0.017381,0.009205,0.011042,0.009822,0.008829,0.005474,0.008686,0.015548,0.012822,0.050949,0.019542,0.01473,0.013894,0.007301,0.014242,0.009926,0.010369,0.171149,0.040624,0.025804,0.016815,0.008993,0.020421,0.009814,0.0112,0.010504,0.015137,0.017083,0.031427,0.019193,0.009131,0.010235,0.020406,0.025916]},"Ridge":{"rank_ic":[0.19948,-0.00796,-0.15454,0.33858,0.16967,-0.02461,0.18625,0.20714,0.15735,0.32208,0.15898,-0.30185,-0.3319,0.27305,-0.14876,0.11329,-0.08692,0.00192,0.10934,0.09614,0.19447,0.29344,-0.18751,0.23555,0.20547,0.14111,0.1196,0.24051,0.18409,0.0554,-0.10316,-0.00221,0.20387,0.05146,-0.102,0.12864],"mse":[0.007692,0.014522,0.017269,0.009355,0.011045,0.009854,0.008886,0.005484,0.008707,0.015871,0.013037,0.050628,0.019321,0.014936,0.013729,0.007244,0.014002,0.009885,0.010187,0.172718,0.040707,0.026143,0.016553,0.009019,0.020569,0.009878,0.011285,0.010664,0.015226,0.017096,0.031228,0.019093,0.009225,0.01022,0.020229,0.025839]},"EP_OLS":{"rank_ic":[0.14956,0.12011,0.04473,0.04178,0.04493,0.05803,0.03745,0.08081,-0.11541,0.01397,0.11962,0.17187,0.05174,0.01717,0.10807,0.14893,0.12763,-0.06314,0.02715,-0.05613,-0.05765,0.04438,0.20161,0.10029,-0.10811,0.2144,-0.05186,0.05397,0.01025,0.08281,-0.03565,0.03288,0.14212,0.05898,0.04366,0.04743],"mse":[0.007786,0.014427,0.017037,0.009611,0.011149,0.009802,0.008958,0.005562,0.008815,0.016234,0.013219,0.049962,0.019192,0.015248,0.013585,0.007221,0.013699,0.00988,0.01004,0.174475,0.040901,0.026565,0.016221,0.009127,0.020922,0.009955,0.011397,0.010874,0.015428,0.017148,0.031151,0.019054,0.009324,0.010224,0.020114,0.025875]},"EP_score":{"rank_ic":[0.14956,0.12011,0.04473,0.04178,0.04493,0.05803,0.03745,0.08081,-0.11541,0.01397,0.11962,0.17187,0.05174,0.01717,0.10807,0.14893,0.12763,-0.06314,0.02715,-0.05613,-0.05765,0.04438,0.20161,0.10029,-0.10811,0.2144,-0.05186,0.05397,0.01025,0.08281,-0.03565,0.03288,0.14212,0.05898,0.04366,0.04743],"mse":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}},"curves":{"MLP_shallow":{"candidate_id":"MLP_shallow:c003","hidden":[16],"n_params":609,"lr":0.003,"epochs":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36],"train_eval":[0.018785,0.018604,0.018524,0.018498,0.018472,0.018458,0.018454,0.01847,0.018453,0.018428,0.018438,0.018445,0.018428,0.018435,0.018453,0.018421,0.018434,0.018477,0.018439,0.01843,0.018426,0.018408,0.018416,0.018411,0.018424,0.018418,0.018413,0.018415,0.018404,0.018414,0.018426,0.018406,0.018402,0.018407,0.018404,0.018398],"val_eval":[0.020643,0.020538,0.020388,0.020346,0.020332,0.020341,0.020317,0.020315,0.020307,0.020293,0.020276,0.02028,0.020293,0.02029,0.020335,0.020288,0.020316,0.020305,0.020256,0.02027,0.020315,0.020268,0.020253,0.02024,0.020279,0.020238,0.020297,0.020278,0.020268,0.020279,0.020238,0.020258,0.020267,0.020243,0.020272,0.020253],"best_epoch":26,"stop_epoch":36,"refit_epoch":26,"min_val_mse":0.020238},"MLP_deep":{"candidate_id":"MLP_deep:c001","hidden":[16,8],"n_params":737,"lr":0.003,"epochs":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22],"train_eval":[0.018552,0.018498,0.018467,0.018451,0.018445,0.018429,0.018424,0.018449,0.018416,0.018418,0.018412,0.018417,0.018412,0.018407,0.018411,0.018401,0.018401,0.018408,0.018402,0.018395,0.018393,0.018388],"val_eval":[0.020344,0.020351,0.020292,0.020266,0.020293,0.020286,0.020269,0.020285,0.020263,0.020268,0.020271,0.020239,0.020264,0.020255,0.020272,0.02028,0.020267,0.020254,0.02025,0.020246,0.020306,0.020273],"best_epoch":12,"stop_epoch":22,"refit_epoch":12,"min_val_mse":0.020239},"MLP_regularized":{"candidate_id":"MLP_regularized:c007","hidden":[32,16],"n_params":1777,"lr":0.003,"epochs":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33],"train_eval":[0.018535,0.018498,0.018492,0.018489,0.018477,0.018466,0.018458,0.018465,0.018441,0.018444,0.018442,0.018434,0.018437,0.018432,0.018434,0.018419,0.018427,0.018419,0.018419,0.018424,0.018418,0.018415,0.018421,0.018419,0.018415,0.018405,0.018414,0.018408,0.018405,0.018409,0.018407,0.018407,0.018403],"val_eval":[0.020276,0.020265,0.020236,0.02023,0.020221,0.020228,0.020208,0.020252,0.020225,0.020231,0.020205,0.020199,0.020228,0.020201,0.020197,0.020229,0.020214,0.020211,0.02021,0.020203,0.020229,0.020217,0.020192,0.020202,0.02023,0.020212,0.020221,0.020212,0.020211,0.020207,0.0202,0.020216,0.020214],"best_epoch":23,"stop_epoch":33,"refit_epoch":23,"min_val_mse":0.020192}},"tuning":[{"model":"MLP_shallow","cid":"MLP_shallow:c000","val_mse":0.020261,"lr":0.001,"n_params":305,"selected":false},{"model":"MLP_shallow","cid":"MLP_shallow:c001","val_mse":0.020266,"lr":0.003,"n_params":305,"selected":false},{"model":"MLP_shallow","cid":"MLP_shallow:c002","val_mse":0.020259,"lr":0.001,"n_params":609,"selected":false},{"model":"MLP_shallow","cid":"MLP_shallow:c003","val_mse":0.020238,"lr":0.003,"n_params":609,"selected":true},{"model":"MLP_deep","cid":"MLP_deep:c000","val_mse":0.020261,"lr":0.001,"n_params":737,"selected":false},{"model":"MLP_deep","cid":"MLP_deep:c001","val_mse":0.020239,"lr":0.003,"n_params":737,"selected":true},{"model":"MLP_deep","cid":"MLP_deep:c002","val_mse":0.020301,"lr":0.001,"n_params":1729,"selected":false},{"model":"MLP_deep","cid":"MLP_deep:c003","val_mse":0.020265,"lr":0.003,"n_params":1729,"selected":false},{"model":"MLP_regularized","cid":"MLP_regularized:c000","val_mse":0.0203,"lr":0.001,"n_params":1729,"selected":false},{"model":"MLP_regularized","cid":"MLP_regularized:c001","val_mse":0.020265,"lr":0.003,"n_params":1729,"selected":false},{"model":"MLP_regularized","cid":"MLP_regularized:c002","val_mse":0.020287,"lr":0.001,"n_params":1777,"selected":false},{"model":"MLP_regularized","cid":"MLP_regularized:c003","val_mse":0.020251,"lr":0.003,"n_params":1777,"selected":false},{"model":"MLP_regularized","cid":"MLP_regularized:c004","val_mse":0.020199,"lr":0.001,"n_params":1729,"selected":false},{"model":"MLP_regularized","cid":"MLP_regularized:c005","val_mse":0.020193,"lr":0.003,"n_params":1729,"selected":false},{"model":"MLP_regularized","cid":"MLP_regularized:c006","val_mse":0.0202,"lr":0.001,"n_params":1777,"selected":false},{"model":"MLP_regularized","cid":"MLP_regularized:c007","val_mse":0.020192,"lr":0.003,"n_params":1777,"selected":true},{"model":"Ridge","cid":"Ridge:c000","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c001","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c002","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c003","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c004","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c005","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c006","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c007","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c008","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c009","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c010","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c011","val_mse":0.020225,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c012","val_mse":0.020224,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c013","val_mse":0.020223,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c014","val_mse":0.020219,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c015","val_mse":0.020215,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c016","val_mse":0.02021,"lr":null,"n_params":null,"selected":false},{"model":"Ridge","cid":"Ridge:c017","val_mse":0.02021,"lr":null,"n_params":null,"selected":true},{"model":"Ridge","cid":"Ridge:c018","val_mse":0.020215,"lr":null,"n_params":null,"selected":false},{"model":"OLS","cid":"OLS:fixed","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"EP_OLS","cid":"EP_OLS:fixed","val_mse":0.020255,"lr":null,"n_params":null,"selected":false},{"model":"FrozenMean","cid":"FrozenMean:fixed","val_mse":0.020247,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c000","val_mse":0.020187,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c001","val_mse":0.020187,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c002","val_mse":0.020188,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c003","val_mse":0.020188,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c004","val_mse":0.020189,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c005","val_mse":0.02019,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c006","val_mse":0.020194,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c007","val_mse":0.020196,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c008","val_mse":0.020196,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c009","val_mse":0.020185,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c010","val_mse":0.020186,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c011","val_mse":0.020187,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c012","val_mse":0.020184,"lr":null,"n_params":null,"selected":true},{"model":"RF","cid":"RF:c013","val_mse":0.020184,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c014","val_mse":0.020184,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c015","val_mse":0.020188,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c016","val_mse":0.020187,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c017","val_mse":0.020187,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c018","val_mse":0.020206,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c019","val_mse":0.020203,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c020","val_mse":0.020202,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c021","val_mse":0.020218,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c022","val_mse":0.020218,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c023","val_mse":0.020215,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c024","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c025","val_mse":0.020226,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c026","val_mse":0.020225,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c027","val_mse":0.020186,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c028","val_mse":0.020186,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c029","val_mse":0.020186,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c030","val_mse":0.020189,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c031","val_mse":0.020187,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c032","val_mse":0.020187,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c033","val_mse":0.020193,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c034","val_mse":0.020194,"lr":null,"n_params":null,"selected":false},{"model":"RF","cid":"RF:c035","val_mse":0.020193,"lr":null,"n_params":null,"selected":false}],"seeds":[{"model":"MLP_shallow","seed":43,"mse":0.020352,"rank_ic":0.08023,"main":false},{"model":"MLP_shallow","seed":44,"mse":0.020365,"rank_ic":0.08045,"main":false},{"model":"MLP_deep","seed":43,"mse":0.020358,"rank_ic":0.08294,"main":false},{"model":"MLP_deep","seed":44,"mse":0.02031,"rank_ic":0.08143,"main":false},{"model":"MLP_regularized","seed":43,"mse":0.020358,"rank_ic":0.0826,"main":false},{"model":"MLP_regularized","seed":44,"mse":0.020378,"rank_ic":0.0816,"main":false},{"model":"MLP_shallow","seed":42,"mse":0.020398,"rank_ic":0.07571,"main":true},{"model":"MLP_deep","seed":42,"mse":0.020351,"rank_ic":0.07493,"main":true},{"model":"MLP_regularized","seed":42,"mse":0.020337,"rank_ic":0.08145,"main":true}],"examples":[{"model":"MLP_shallow","row_key":"202301|000001.SZ","ym":"202301","t_signal":"20230131","t_enter":"20230201","t_exit":"20230301","ts_code":"000001.SZ","name":"平安银行","y":-0.081836,"y_hat":0.002271293960018749,"y_std_hat":-0.03660018742084503,"ols_hat":0.005744,"ridge_hat":0.001048,"rf_hat":0.000195,"ep_z":-1.1402,"ln_mv":17.1859,"float_ratio":1.0,"h1":[0.0,0.4407111406326294,0.0,0.0,1.5656286478042603,1.4966089725494385,0.0,0.0,0.0,0.0,0.0,1.2653759717941284,0.0,2.002729654312134,2.0516295433044434,0.0],"h2":[],"top_grads":[["f0",0.00712],["f20",0.00695],["f13",-0.00589],["f10",0.00516],["f35",-0.00438],["f32",0.00314]]},{"model":"MLP_shallow","row_key":"202301|000002.SZ","ym":"202301","t_signal":"20230131","t_enter":"20230201","t_exit":"20230301","ts_code":"000002.SZ","name":"万科A","y":-0.062088,"y_hat":-0.002642548523169956,"y_std_hat":-0.07192466408014297,"ols_hat":0.006836,"ridge_hat":0.00223,"rf_hat":0.002998,"ep_z":0.9738,"ln_mv":16.8729,"float_ratio":0.8355,"h1":[1.7523988485336304,0.0,0.0,0.0,1.6979432106018066,1.0720582008361816,0.0,0.0,0.0,0.0,1.3835383653640747,1.415847659111023,0.0,0.0,0.6523139476776123,1.2249594926834106],"h2":[],"top_grads":[["f1",-0.0079],["f20",0.00782],["f35",-0.00566],["f0",0.00515],["f22",-0.00365],["f4",0.00344]]},{"model":"MLP_shallow","row_key":"202301|000006.SZ","ym":"202301","t_signal":"20230131","t_enter":"20230201","t_exit":"20230301","ts_code":"000006.SZ","name":"深振业A","y":0.007092,"y_hat":-0.007674096142278301,"y_std_hat":-0.10809529572725296,"ols_hat":0.003793,"ridge_hat":0.005166,"rf_hat":0.000331,"ep_z":-1.0955,"ln_mv":13.5429,"float_ratio":1.0,"h1":[0.0,0.0,0.0,0.0,0.0,0.5032382607460022,0.2457129955291748,0.25586843490600586,0.0,0.0,1.8260881900787354,2.0392041206359863,0.22418835759162903,0.8281229734420776,0.21262207627296448,0.4897822439670563],"h2":[],"top_grads":[["f20",0.00985],["f1",-0.00984],["f27",-0.00685],["f34",-0.00507],["f28",-0.00485],["f0",0.00482]]},{"model":"MLP_shallow","row_key":"202401|000001.SZ","ym":"202401","t_signal":"20240131","t_enter":"20240201","t_exit":"20240301","ts_code":"000001.SZ","name":"平安银行","y":0.125399,"y_hat":0.0005858767212349953,"y_std_hat":-0.048716261982917786,"ols_hat":0.00493,"ridge_hat":0.002333,"rf_hat":0.002615,"ep_z":0.1364,"ln_mv":16.7256,"float_ratio":1.0,"h1":[0.0,0.6615525484085083,1.3839237689971924,0.0,2.17793607711792,1.6777245998382568,0.0,0.0,0.0,0.0,0.0,0.7856625318527222,0.0,1.2694432735443115,2.3195130825042725,0.0],"h2":[],"top_grads":[["f0",0.00747],["f13",-0.00639],["f20",0.0059],["f10",0.00469],["f21",-0.00418],["f32",0.00355]]},{"model":"MLP_shallow","row_key":"202401|000002.SZ","ym":"202401","t_signal":"20240131","t_enter":"20240201","t_exit":"20240301","ts_code":"000002.SZ","name":"万科A","y":0.048269,"y_hat":0.006034951670719366,"y_std_hat":-0.009544122964143753,"ols_hat":0.001744,"ridge_hat":0.001916,"rf_hat":0.003731,"ep_z":2.2729,"ln_mv":16.2538,"float_ratio":0.8144,"h1":[2.093647003173828,0.0,0.0,0.0,1.608912706375122,1.0802695751190186,0.0,0.0,0.0,0.0808633416891098,0.9478120803833008,0.6452613472938538,0.0,0.0,0.8593186736106873,1.4402223825454712],"h2":[],"top_grads":[["f1",-0.01476],["f20",0.0072],["f4",0.00594],["f0",0.00578],["f6",0.00436],["f25",0.00422]]},{"model":"MLP_shallow","row_key":"202401|000006.SZ","ym":"202401","t_signal":"20240131","t_enter":"20240201","t_exit":"20240301","ts_code":"000006.SZ","name":"深振业A","y":-0.014528,"y_hat":-0.004906977109755891,"y_std_hat":-0.08820311725139618,"ols_hat":0.006064,"ridge_hat":0.006357,"rf_hat":0.001311,"ep_z":-1.259,"ln_mv":13.2409,"float_ratio":1.0,"h1":[0.0,0.0,0.0,0.0,0.03495994210243225,0.5142809152603149,0.1831304132938385,0.339921772480011,0.0,0.19269125163555145,1.9138580560684204,2.015085220336914,0.1838531792163849,0.6848518252372742,0.19023609161376953,0.5835713148117065],"h2":[],"top_grads":[["f1",-0.01819],["f20",0.00924],["f10",0.00623],["f0",0.00621],["f12",0.00561],["f4",0.00521]]},{"model":"MLP_shallow","row_key":"202501|000001.SZ","ym":"202501","t_signal":"20250127","t_enter":"20250205","t_exit":"20250303","ts_code":"000001.SZ","name":"平安银行","y":0.001739,"y_hat":0.0007532626299914837,"y_std_hat":-0.0475129634141922,"ols_hat":0.006507,"ridge_hat":0.002511,"rf_hat":0.001352,"ep_z":0.0432,"ln_mv":16.9182,"float_ratio":1.0,"h1":[0.0,0.5983996987342834,1.2564318180084229,0.0,2.299070119857788,1.7108216285705566,0.0,0.0,0.0,0.0,0.0,0.8329517245292664,0.0,1.2329251766204834,2.3258557319641113,0.0],"h2":[],"top_grads":[["f0",0.00747],["f13",-0.00639],["f20",0.0059],["f10",0.00469],["f21",-0.00418],["f32",0.00355]]},{"model":"MLP_shallow","row_key":"202501|000007.SZ","ym":"202501","t_signal":"20250127","t_enter":"20250205","t_exit":"20250303","ts_code":"000007.SZ","name":"全新好","y":-0.102857,"y_hat":0.016211697053226944,"y_std_hat":0.0636141449213028,"ols_hat":0.016776,"ridge_hat":0.011927,"rf_hat":0.016381,"ep_z":-0.5612,"ln_mv":12.3916,"float_ratio":1.0,"h1":[0.08735037595033646,0.0,0.0,0.0,0.0,1.259995698928833,0.20577052235603333,0.0,0.3848058581352234,1.3516671657562256,0.0,0.0,0.0,0.0,0.2553630471229553,1.5510419607162476],"h2":[],"top_grads":[["f1",-0.01506],["f4",0.00963],["f35",-0.00511],["f12",-0.00468],["f22",-0.00466],["f15",-0.00457]]},{"model":"MLP_shallow","row_key":"202501|000009.SZ","ym":"202501","t_signal":"20250127","t_enter":"20250205","t_exit":"20250303","ts_code":"000009.SZ","name":"中国宝安","y":0.032297,"y_hat":0.0029938903590033747,"y_std_hat":-0.03140560910105705,"ols_hat":0.000657,"ridge_hat":0.004619,"rf_hat":0.001312,"ep_z":-0.7606,"ln_mv":14.5779,"float_ratio":0.9892,"h1":[0.0,0.5819868445396423,0.1435392051935196,0.0,0.060715943574905396,0.0,0.11979809403419495,0.0,0.0,0.0,0.0,1.070386528968811,0.38523486256599426,0.42133331298828125,0.0,0.0],"h2":[],"top_grads":[["f0",0.00726],["f10",0.00626],["f21",-0.00586],["f12",0.00467],["f1",-0.00409],["f6",-0.00398]]},{"model":"MLP_shallow","row_key":"202512|000001.SZ","ym":"202512","t_signal":"20251231","t_enter":"20260105","t_exit":"20260202","ts_code":"000001.SZ","name":"平安银行","y":-0.052539,"y_hat":0.0008434528987519996,"y_std_hat":-0.04686460644006729,"ols_hat":0.006398,"ridge_hat":0.002451,"rf_hat":0.000765,"ep_z":-0.0004,"ln_mv":16.913,"float_ratio":1.0,"h1":[0.0,0.5978124737739563,1.2073818445205688,0.0,2.2652924060821533,1.7008275985717773,0.0,0.0,0.0,0.0,0.0,0.8479885458946228,0.0,1.2592840194702148,2.317150115966797,0.0],"h2":[],"top_grads":[["f0",0.00747],["f13",-0.00639],["f20",0.0059],["f10",0.00469],["f21",-0.00418],["f32",0.00355]]},{"model":"MLP_shallow","row_key":"202512|000007.SZ","ym":"202512","t_signal":"20251231","t_enter":"20260105","t_exit":"20260202","ts_code":"000007.SZ","name":"全新好","y":-0.053322,"y_hat":0.005495822007676861,"y_std_hat":-0.013419801369309425,"ols_hat":0.010528,"ridge_hat":0.009049,"rf_hat":0.008863,"ep_z":-0.2896,"ln_mv":12.89,"float_ratio":1.0,"h1":[0.5502595901489258,0.0,0.0,0.0,0.0,1.2256088256835938,0.19603273272514343,0.0,0.5371561646461487,0.5718199014663696,0.0,0.0,0.0,0.0,0.2761053442955017,1.3603161573410034],"h2":[],"top_grads":[["f1",-0.01506],["f4",0.00963],["f35",-0.00511],["f12",-0.00468],["f22",-0.00466],["f15",-0.00457]]},{"model":"MLP_shallow","row_key":"202512|000009.SZ","ym":"202512","t_signal":"20251231","t_enter":"20260105","t_exit":"20260202","ts_code":"000009.SZ","name":"中国宝安","y":-0.033503,"y_hat":0.0026511717943176324,"y_std_hat":-0.03386933356523514,"ols_hat":-0.001771,"ridge_hat":0.003065,"rf_hat":0.001487,"ep_z":-1.2647,"ln_mv":14.7479,"float_ratio":0.9988,"h1":[0.0,0.5256839394569397,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.3217418193817139,0.8789358139038086,0.48308300971984863,0.0,0.0],"h2":[],"top_grads":[["f12",0.00486],["f0",0.00459],["f10",0.00441],["f22",0.00372],["f21",-0.00362],["f15",0.00315]]},{"model":"MLP_deep","row_key":"202301|000001.SZ","ym":"202301","t_signal":"20230131","t_enter":"20230201","t_exit":"20230301","ts_code":"000001.SZ","name":"平安银行","y":-0.081836,"y_hat":0.006840079197726752,"y_std_hat":-0.0037562474608421326,"ols_hat":0.005744,"ridge_hat":0.001048,"rf_hat":0.000195,"ep_z":-1.1402,"ln_mv":17.1859,"float_ratio":1.0,"h1":[0.0,0.0,0.0,0.18587128818035126,0.7030547261238098,1.6149250268936157,0.0,0.0,0.16359169781208038,0.0,0.0,1.4076822996139526,1.74256432056427,6.7778825759887695,5.564914226531982,0.0],"h2":[0.6156671047210693,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"top_grads":[["f3",0.00256],["f19",-0.0022],["f1",0.00182],["f6",-0.00181],["f9",-0.00165],["f35",-0.00164]]},{"model":"MLP_deep","row_key":"202301|000002.SZ","ym":"202301","t_signal":"20230131","t_enter":"20230201","t_exit":"20230301","ts_code":"000002.SZ","name":"万科A","y":-0.062088,"y_hat":-0.0018790503434485033,"y_std_hat":-0.0664360523223877,"ols_hat":0.006836,"ridge_hat":0.00223,"rf_hat":0.002998,"ep_z":0.9738,"ln_mv":16.8729,"float_ratio":0.8355,"h1":[0.0,2.1519813537597656,0.0,1.306700587272644,2.1571357250213623,2.651017427444458,0.0,1.8540329933166504,0.0,0.0,1.2990858554840088,1.4357751607894897,0.0,2.8428211212158203,0.0,3.4898362159729004],"h2":[1.0099709033966064,0.0,0.0,0.0,0.0,0.0,1.7228823900222778,0.0],"top_grads":[["f3",0.0034],["f10",0.0032],["f27",-0.00312],["f29",-0.0028],["f7",0.00262],["f25",-0.00233]]},{"model":"MLP_deep","row_key":"202301|000006.SZ","ym":"202301","t_signal":"20230131","t_enter":"20230201","t_exit":"20230301","ts_code":"000006.SZ","name":"深振业A","y":0.007092,"y_hat":0.0029759737736267068,"y_std_hat":-0.031534407287836075,"ols_hat":0.003793,"ridge_hat":0.005166,"rf_hat":0.000331,"ep_z":-1.0955,"ln_mv":13.5429,"float_ratio":1.0,"h1":[0.0,0.11767961829900742,0.0,0.9249738454818726,1.1965053081512451,0.6926117539405823,0.0,0.44591161608695984,0.0,0.0,2.106698513031006,2.2009124755859375,0.0,1.1428301334381104,0.0,0.4444918632507324],"h2":[0.0,0.0,0.0,0.0,0.0,0.0,0.8750143647193909,0.38963595032691956],"top_grads":[["f1",-0.01522],["f20",-0.00827],["f34",-0.0081],["f23",0.00805],["f14",0.00789],["f7",-0.00594]]},{"model":"MLP_deep","row_key":"202401|000001.SZ","ym":"202401","t_signal":"20240131","t_enter":"20240201","t_exit":"20240301","ts_code":"000001.SZ","name":"平安银行","y":0.125399,"y_hat":0.002503947873970065,"y_std_hat":-0.034927692264318466,"ols_hat":0.00493,"ridge_hat":0.002333,"rf_hat":0.002615,"ep_z":0.1364,"ln_mv":16.7256,"float_ratio":1.0,"h1":[0.0,0.5160448551177979,0.0,0.0,0.0,2.3822689056396484,0.0,0.0,0.10533975064754486,0.0,0.0,0.4595237970352173,1.31429123878479,5.7348432540893555,5.501843452453613,0.0],"h2":[0.11495601385831833,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"top_grads":[["f13",-0.0027],["f20",0.00213],["f1",0.00202],["f26",0.00183],["f5",-0.00167],["f18",-0.00161]]},{"model":"MLP_deep","row_key":"202401|000002.SZ","ym":"202401","t_signal":"20240131","t_enter":"20240201","t_exit":"20240301","ts_code":"000002.SZ","name":"万科A","y":0.048269,"y_hat":0.004861831969221022,"y_std_hat":-0.017977409064769745,"ols_hat":0.001744,"ridge_hat":0.001916,"rf_hat":0.003731,"ep_z":2.2729,"ln_mv":16.2538,"float_ratio":0.8144,"h1":[0.03352704644203186,2.113358497619629,0.0,0.2779020071029663,2.0671916007995605,2.5190911293029785,0.0,0.990432620048523,0.0,0.0,1.098650574684143,0.4483366012573242,0.0,2.01137113571167,0.0,3.417689561843872],"h2":[1.0015326738357544,0.0,0.0,0.0,0.0,0.0,0.755364716053009,0.0],"top_grads":[["f32",-0.00384],["f1",-0.00373],["f19",-0.00318],["f24",0.00282],["f27",-0.00246],["f30",-0.00242]]},{"model":"MLP_deep","row_key":"202401|000006.SZ","ym":"202401","t_signal":"20240131","t_enter":"20240201","t_exit":"20240301","ts_code":"000006.SZ","name":"深振业A","y":-0.014528,"y_hat":0.006915539353126598,"y_std_hat":-0.003213781863451004,"ols_hat":0.006064,"ridge_hat":0.006357,"rf_hat":0.001311,"ep_z":-1.259,"ln_mv":13.2409,"float_ratio":1.0,"h1":[0.0,0.03111911565065384,0.0,1.0032392740249634,1.3421200513839722,0.7749074697494507,0.0,0.5649061799049377,0.0,0.0,2.2947728633880615,2.2384960651397705,0.0,1.0291869640350342,0.0,0.38797202706336975],"h2":[0.0,0.0,0.0,0.0,0.0,0.0,0.7555716633796692,0.5478575229644775],"top_grads":[["f1",-0.01522],["f20",-0.00827],["f34",-0.0081],["f23",0.00805],["f14",0.00789],["f7",-0.00594]]},{"model":"MLP_deep","row_key":"202501|000001.SZ","ym":"202501","t_signal":"20250127","t_enter":"20250205","t_exit":"20250303","ts_code":"000001.SZ","name":"平安银行","y":0.001739,"y_hat":0.002091956060600854,"y_std_hat":-0.03788940608501434,"ols_hat":0.006507,"ridge_hat":0.002511,"rf_hat":0.001352,"ep_z":0.0432,"ln_mv":16.9182,"float_ratio":1.0,"h1":[0.0,0.565706729888916,0.0,0.0,0.0,2.477468252182007,0.0,0.0,0.0,0.0,0.0,0.5864810347557068,1.3042395114898682,5.948529243469238,5.374745845794678,0.0],"h2":[0.0673816129565239,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"top_grads":[["f13",-0.00265],["f20",0.00218],["f1",0.00197],["f26",0.00167],["f18",-0.00156],["f5",-0.00149]]},{"model":"MLP_deep","row_key":"202501|000007.SZ","ym":"202501","t_signal":"20250127","t_enter":"20250205","t_exit":"20250303","ts_code":"000007.SZ","name":"全新好","y":-0.102857,"y_hat":0.01730891923026031,"y_std_hat":0.07150182127952576,"ols_hat":0.016776,"ridge_hat":0.011927,"rf_hat":0.016381,"ep_z":-0.5612,"ln_mv":12.3916,"float_ratio":1.0,"h1":[0.9961972832679749,1.2049369812011719,0.0,0.0,0.0,1.3874424695968628,1.6608867645263672,0.0,1.4402003288269043,0.0,0.0,0.0,0.0,0.0,0.04329478740692139,1.7232108116149902],"h2":[0.4435836672782898,0.0,0.9809724688529968,0.0,0.0,0.0,0.0537336990237236,0.0],"top_grads":[["f1",-0.01106],["f10",0.00615],["f14",-0.00607],["f11",0.00541],["f12",-0.0049],["f15",0.00459]]},{"model":"MLP_deep","row_key":"202501|000009.SZ","ym":"202501","t_signal":"20250127","t_enter":"20250205","t_exit":"20250303","ts_code":"000009.SZ","name":"中国宝安","y":0.032297,"y_hat":0.0070688589752670086,"y_std_hat":-0.0021116025745868683,"ols_hat":0.000657,"ridge_hat":0.004619,"rf_hat":0.001312,"ep_z":-0.7606,"ln_mv":14.5779,"float_ratio":0.9892,"h1":[0.0,0.7491296529769897,0.22117435932159424,0.0,1.1452137231826782,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0065698623657227,1.1633116006851196,0.0],"h2":[0.6918268799781799,0.0,0.0,0.0,0.0,0.0,0.06116383522748947,0.0],"top_grads":[["f11",-0.00364],["f23",0.00257],["f9",-0.00241],["f32",-0.00228],["f21",-0.00214],["f17",0.00202]]},{"model":"MLP_deep","row_key":"202512|000001.SZ","ym":"202512","t_signal":"20251231","t_enter":"20260105","t_exit":"20260202","ts_code":"000001.SZ","name":"平安银行","y":-0.052539,"y_hat":0.0021912492025818985,"y_std_hat":-0.03717561066150665,"ols_hat":0.006398,"ridge_hat":0.002451,"rf_hat":0.000765,"ep_z":-0.0004,"ln_mv":16.913,"float_ratio":1.0,"h1":[0.0,0.5308176279067993,0.0,0.0,0.0,2.442736864089966,0.0,0.0,0.0,0.0,0.0,0.6163192391395569,1.3164401054382324,5.96860933303833,5.399133682250977,0.0],"h2":[0.07884740084409714,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"top_grads":[["f13",-0.00265],["f20",0.00218],["f1",0.00197],["f26",0.00167],["f18",-0.00156],["f5",-0.00149]]},{"model":"MLP_deep","row_key":"202512|000007.SZ","ym":"202512","t_signal":"20251231","t_enter":"20260105","t_exit":"20260202","ts_code":"000007.SZ","name":"全新好","y":-0.053322,"y_hat":0.010626124607896414,"y_std_hat":0.023460756987333298,"ols_hat":0.010528,"ridge_hat":0.009049,"rf_hat":0.008863,"ep_z":-0.2896,"ln_mv":12.89,"float_ratio":1.0,"h1":[1.3061437606811523,1.3336344957351685,0.0,0.0,0.0,1.1337368488311768,1.3063197135925293,0.0,1.742957592010498,0.0,0.0,0.0,0.0,0.0,0.32837557792663574,1.767485499382019],"h2":[0.4540609121322632,0.0,0.7407510280609131,0.0,0.0,0.0,0.5865261554718018,0.0],"top_grads":[["f1",-0.01106],["f10",0.00615],["f14",-0.00607],["f11",0.00541],["f12",-0.0049],["f15",0.00459]]},{"model":"MLP_deep","row_key":"202512|000009.SZ","ym":"202512","t_signal":"20251231","t_enter":"20260105","t_exit":"20260202","ts_code":"000009.SZ","name":"中国宝安","y":-0.033503,"y_hat":0.007284303141999052,"y_std_hat":-0.0005628243088722229,"ols_hat":-0.001771,"ridge_hat":0.003065,"rf_hat":0.001487,"ep_z":-1.2647,"ln_mv":14.7479,"float_ratio":0.9988,"h1":[0.0,0.5618717670440674,0.0,0.0,1.42021644115448,0.0,0.0,0.0,0.0,0.0,0.0,0.14909182488918304,0.0,1.2707897424697876,1.2165616750717163,0.0],"h2":[0.8047043681144714,0.0,0.0,0.0,0.0,0.0,0.16937047243118286,0.0],"top_grads":[["f11",-0.00332],["f23",0.00317],["f21",-0.00281],["f12",0.00266],["f32",-0.00234],["f27",-0.00211]]},{"model":"MLP_regularized","row_key":"202301|000001.SZ","ym":"202301","t_signal":"20230131","t_enter":"20230201","t_exit":"20230301","ts_code":"000001.SZ","name":"平安银行","y":-0.081836,"y_hat":0.00685443859675689,"y_std_hat":-0.003653021063655615,"ols_hat":0.005744,"ridge_hat":0.001048,"rf_hat":0.000195,"ep_z":-1.1402,"ln_mv":17.1859,"float_ratio":1.0,"h1":[0.0,0.0,0.0,0.7772577404975891,2.1479334831237793,2.080662727355957,0.0,0.0,0.34784072637557983,0.0,0.0,0.11445727944374084,3.117180585861206,3.0065910816192627,4.532392501831055,1.3719655275344849,0.0,0.0,0.0,0.0,1.4543631076812744,0.0,1.2814422845840454,0.2368062287569046,1.0628938674926758,1.5019659996032715,0.7945010662078857,0.0,0.0,0.2088576853275299,0.09638023376464844,0.0],"h2":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.19544726610183716,0.0,0.0,0.0,0.0],"top_grads":[["f1",0.00044],["f4",-0.00027],["f15",-0.0002],["f3",-0.00019],["f34",0.00017],["f24",-0.00017]]},{"model":"MLP_regularized","row_key":"202301|000002.SZ","ym":"202301","t_signal":"20230131","t_enter":"20230201","t_exit":"20230301","ts_code":"000002.SZ","name":"万科A","y":-0.062088,"y_hat":0.00659107181346256,"y_std_hat":-0.005546303931623697,"ols_hat":0.006836,"ridge_hat":0.00223,"rf_hat":0.002998,"ep_z":0.9738,"ln_mv":16.8729,"float_ratio":0.8355,"h1":[2.4168033599853516,0.9526852369308472,0.0,0.0,1.9055697917938232,2.682258129119873,0.0,0.7595306634902954,0.6536914706230164,0.0,0.14005517959594727,0.3962690234184265,0.0,0.4445720314979553,2.3613007068634033,2.825536012649536,0.3415509760379791,0.0,1.1092586517333984,0.0,1.2407461404800415,0.0,0.0,0.0,2.346595525741577,0.31214603781700134,0.0,0.2215208113193512,0.0,1.7229076623916626,1.5606670379638672,1.9437265396118164],"h2":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"top_grads":[["f0",0.0],["f1",0.0],["f2",0.0],["f3",0.0],["f4",0.0],["f5",0.0]]},{"model":"MLP_regularized","row_key":"202301|000006.SZ","ym":"202301","t_signal":"20230131","t_enter":"20230201","t_exit":"20230301","ts_code":"000006.SZ","name":"深振业A","y":0.007092,"y_hat":0.0011276127204304463,"y_std_hat":-0.044821847230196,"ols_hat":0.003793,"ridge_hat":0.005166,"rf_hat":0.000331,"ep_z":-1.0955,"ln_mv":13.5429,"float_ratio":1.0,"h1":[0.0,0.0,0.0,0.500973641872406,0.02798982709646225,0.0,0.0,0.0,0.0,0.0,0.39602941274642944,0.9523033499717712,0.0,0.0,0.0,0.27325546741485596,0.0,0.0,0.2530302405357361,0.0,0.9401505589485168,0.0,0.0,0.36680424213409424,0.24182671308517456,0.0,1.009782075881958,0.0,0.17663714289665222,0.5297832489013672,0.14606992900371552,1.132222294807434],"h2":[0.0,0.0,0.0,0.0,0.17914937436580658,0.34172073006629944,0.0,0.02729364112019539,0.0,0.0,0.0,0.0,0.0,0.11916260421276093,0.0,0.0],"top_grads":[["f1",-0.00768],["f4",0.00449],["f10",0.00287],["f6",0.00259],["f8",-0.00233],["f24",0.00214]]},{"model":"MLP_regularized","row_key":"202401|000001.SZ","ym":"202401","t_signal":"20240131","t_enter":"20240201","t_exit":"20240301","ts_code":"000001.SZ","name":"平安银行","y":0.125399,"y_hat":0.006466156889471756,"y_std_hat":-0.006444288417696953,"ols_hat":0.00493,"ridge_hat":0.002333,"rf_hat":0.002615,"ep_z":0.1364,"ln_mv":16.7256,"float_ratio":1.0,"h1":[0.0,0.0,0.026738598942756653,0.0,2.086900234222412,3.3841516971588135,0.0,0.0,2.6614632606506348,0.0,0.0,0.11020456254482269,2.379892349243164,2.9410934448242188,5.079478740692139,2.392160177230835,0.0,0.0,0.0,0.0,2.130208730697632,0.0,1.9211558103561401,0.10289503633975983,1.1150906085968018,0.9855208396911621,0.0,0.0,0.0,1.2045598030090332,1.4723799228668213,0.21130874752998352],"h2":[0.0,0.0,0.0,0.0,0.058150604367256165,0.0,0.0,0.0,0.0,0.0,0.0,0.023335695266723633,0.0,0.0,0.0,0.0],"top_grads":[["f1",-0.00064],["f0",0.00059],["f31",0.00044],["f11",-0.0003],["f14",0.00027],["f23",0.00027]]},{"model":"MLP_regularized","row_key":"202401|000002.SZ","ym":"202401","t_signal":"20240131","t_enter":"20240201","t_exit":"20240301","ts_code":"000002.SZ","name":"万科A","y":0.048269,"y_hat":0.00659107181346256,"y_std_hat":-0.005546303931623697,"ols_hat":0.001744,"ridge_hat":0.001916,"rf_hat":0.003731,"ep_z":2.2729,"ln_mv":16.2538,"float_ratio":0.8144,"h1":[2.773291826248169,1.1545861959457397,0.0,0.0,3.119183301925659,3.198659896850586,0.28538450598716736,0.974699854850769,1.6923072338104248,0.0,0.15792134404182434,0.0,0.0,0.8900514841079712,2.2278032302856445,3.5320723056793213,0.0,0.0,1.5286530256271362,0.0,2.666231393814087,0.30977532267570496,0.0,0.0,1.751561164855957,0.0,0.0,2.1212105751037598,0.0,2.7741858959198,1.981314778327942,2.4210610389709473],"h2":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"top_grads":[["f0",0.0],["f1",0.0],["f2",0.0],["f3",0.0],["f4",0.0],["f5",0.0]]},{"model":"MLP_regularized","row_key":"202401|000006.SZ","ym":"202401","t_signal":"20240131","t_enter":"20240201","t_exit":"20240301","ts_code":"000006.SZ","name":"深振业A","y":-0.014528,"y_hat":0.005289911864712966,"y_std_hat":-0.014900041744112968,"ols_hat":0.006064,"ridge_hat":0.006357,"rf_hat":0.001311,"ep_z":-1.259,"ln_mv":13.2409,"float_ratio":1.0,"h1":[0.0,0.0,0.0,0.5047950148582458,0.0595942959189415,0.0,0.0331343337893486,0.040130615234375,0.0,0.0,0.5644170641899109,0.795037031173706,0.0,0.0,0.0,0.11018246412277222,0.0,0.0,0.5307626724243164,0.0,0.9258635640144348,0.0,0.0,0.25787776708602905,0.05017268657684326,0.0,0.7605918645858765,0.0,0.11731421947479248,0.8739258050918579,0.4067462682723999,1.1595878601074219],"h2":[0.0,0.0,0.0,0.0,0.08854727447032928,0.14380985498428345,0.0,0.0,0.0,0.0,0.0,0.0,0.07905217260122299,0.006782758980989456,0.0,0.0],"top_grads":[["f1",-0.01435],["f4",0.00729],["f10",0.00512],["f0",0.005],["f6",0.00391],["f8",-0.00305]]},{"model":"MLP_regularized","row_key":"202501|000001.SZ","ym":"202501","t_signal":"20250127","t_enter":"20250205","t_exit":"20250303","ts_code":"000001.SZ","name":"平安银行","y":0.001739,"y_hat":0.006491369868731211,"y_std_hat":-0.006263038143515587,"ols_hat":0.006507,"ridge_hat":0.002511,"rf_hat":0.001352,"ep_z":0.0432,"ln_mv":16.9182,"float_ratio":1.0,"h1":[0.0,0.0,0.0,0.0,2.181770086288452,3.511033296585083,0.0,0.0,2.3926358222961426,0.0,0.0,0.02528226375579834,2.3069543838500977,2.9638328552246094,5.203755855560303,2.39625883102417,0.0,0.0,0.0,0.0,1.9781075716018677,0.0,1.9023305177688599,0.009206920862197876,1.2509534358978271,1.0975759029388428,0.0,0.0,0.0,1.1970620155334473,1.488364338874817,0.17136313021183014],"h2":[0.0,0.0,0.0,0.0,0.03884898126125336,0.0,0.0,0.0,0.0,0.0,0.0,0.003531157970428467,0.0,0.0,0.0,0.0],"top_grads":[["f1",-0.00065],["f0",0.00059],["f31",0.00044],["f11",-0.0003],["f23",0.00027],["f14",0.00027]]},{"model":"MLP_regularized","row_key":"202501|000007.SZ","ym":"202501","t_signal":"20250127","t_enter":"20250205","t_exit":"20250303","ts_code":"000007.SZ","name":"全新好","y":-0.102857,"y_hat":0.018906881311570006,"y_std_hat":0.08298920094966888,"ols_hat":0.016776,"ridge_hat":0.011927,"rf_hat":0.016381,"ep_z":-0.5612,"ln_mv":12.3916,"float_ratio":1.0,"h1":[0.0,0.0,0.0,0.0,0.0,1.1360669136047363,0.0845964327454567,0.38453131914138794,0.0,0.0,0.0,0.794197678565979,0.0,0.0,1.2946926355361938,0.1984751969575882,0.0,0.0,1.1636743545532227,0.0,0.0,0.0,0.0,0.0,0.0,0.5143336653709412,0.0,0.5055509805679321,0.0,0.8368456363677979,1.4256494045257568,0.320415198802948],"h2":[0.0,0.0,0.0,0.0,0.005276630632579327,0.0,0.0,0.0,0.0,0.17857977747917175,0.13536083698272705,0.0,0.4764336049556732,0.0,0.45945584774017334,0.29675057530403137],"top_grads":[["f1",-0.01584],["f4",0.0061],["f10",0.00359],["f31",0.00341],["f0",0.00323],["f22",0.00224]]},{"model":"MLP_regularized","row_key":"202501|000009.SZ","ym":"202501","t_signal":"20250127","t_enter":"20250205","t_exit":"20250303","ts_code":"000009.SZ","name":"中国宝安","y":0.032297,"y_hat":0.0044547843954850265,"y_std_hat":-0.020903579890727997,"ols_hat":0.000657,"ridge_hat":0.004619,"rf_hat":0.001312,"ep_z":-0.7606,"ln_mv":14.5779,"float_ratio":0.9892,"h1":[0.0,0.07105231285095215,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.7646386027336121,0.3856356739997864,0.032883480191230774,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.7685295939445496,0.0,0.0,0.0,0.8465295433998108,0.319240003824234,0.0,0.0,0.0,0.0,1.402192234992981],"h2":[0.0,0.0,0.07528660446405411,0.0,0.23896972835063934,0.05910801887512207,0.07769674807786942,0.023813027888536453,0.01335233449935913,0.03710569441318512,0.0,0.0,0.0,0.021555837243795395,0.0,0.0],"top_grads":[["f3",0.00434],["f15",0.00358],["f12",0.00224],["f29",0.00207],["f27",-0.00206],["f11",0.00172]]},{"model":"MLP_regularized","row_key":"202512|000001.SZ","ym":"202512","t_signal":"20251231","t_enter":"20260105","t_exit":"20260202","ts_code":"000001.SZ","name":"平安银行","y":-0.052539,"y_hat":0.006489397886140891,"y_std_hat":-0.006277214270085096,"ols_hat":0.006398,"ridge_hat":0.002451,"rf_hat":0.000765,"ep_z":-0.0004,"ln_mv":16.913,"float_ratio":1.0,"h1":[0.0,0.0,0.0,0.0,2.162245988845825,3.446993350982666,0.0,0.0,2.339588165283203,0.0,0.0,0.03841952979564667,2.333155632019043,2.9566948413848877,5.174877643585205,2.3496177196502686,0.0,0.0,0.0,0.0,1.9573553800582886,0.0,1.8846405744552612,0.02481810748577118,1.2353546619415283,1.106797218322754,0.0,0.0,0.0,1.1526533365249634,1.435750961303711,0.15983447432518005],"h2":[0.0,0.0,0.0,0.0,0.04235590994358063,0.0,0.0,0.0,0.0,0.0,0.0,0.009065628051757812,0.0,0.0,0.0,0.0],"top_grads":[["f1",-0.00065],["f0",0.00059],["f31",0.00044],["f11",-0.0003],["f23",0.00027],["f14",0.00027]]},{"model":"MLP_regularized","row_key":"202512|000007.SZ","ym":"202512","t_signal":"20251231","t_enter":"20260105","t_exit":"20260202","ts_code":"000007.SZ","name":"全新好","y":-0.053322,"y_hat":0.006271582844830511,"y_std_hat":-0.007843036204576492,"ols_hat":0.010528,"ridge_hat":0.009049,"rf_hat":0.008863,"ep_z":-0.2896,"ln_mv":12.89,"float_ratio":1.0,"h1":[0.0,0.0,0.07275959849357605,0.0,0.0,0.7661623358726501,0.0,0.0,0.0,0.0,0.0,1.136418104171753,0.0,0.06575815379619598,1.4843558073043823,0.5678266286849976,0.0,0.0,0.6243469715118408,0.0,0.0,0.0,0.0,0.0,0.0,0.590786874294281,0.0,0.3753683269023895,0.0,0.2315836250782013,0.910285234451294,0.3969377875328064],"h2":[0.0,0.0,0.15438705682754517,0.0,0.24534109234809875,0.13531842827796936,0.12642528116703033,0.0,0.0,0.0,0.03541208803653717,0.0,0.08864498138427734,0.0,0.1689830720424652,0.07419754564762115],"top_grads":[["f1",-0.01763],["f4",0.00871],["f31",0.005],["f21",-0.004],["f10",0.00361],["f18",0.00314]]},{"model":"MLP_regularized","row_key":"202512|000009.SZ","ym":"202512","t_signal":"20251231","t_enter":"20260105","t_exit":"20260202","ts_code":"000009.SZ","name":"中国宝安","y":-0.033503,"y_hat":0.004792082485737959,"y_std_hat":-0.018478821963071823,"ols_hat":-0.001771,"ridge_hat":0.003065,"rf_hat":0.001487,"ep_z":-1.2647,"ln_mv":14.7479,"float_ratio":0.9988,"h1":[0.0,0.0,0.0,0.39137232303619385,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.8104884624481201,0.8166702389717102,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.859451174736023,0.0,0.0,0.0,0.914799690246582,0.5886151790618896,0.0,0.0,0.0,0.0,1.5710582733154297],"h2":[0.0,0.0,0.0976913645863533,0.0,0.24933946132659912,0.0,0.0062621161341667175,0.07685007154941559,0.0,0.0,0.0,0.0,0.0,0.03181583061814308,0.0,0.0],"top_grads":[["f3",0.00156],["f15",0.00144],["f9",0.00129],["f30",0.00081],["f2",-0.00076],["f18",-0.00073]]}],"profiles":{"ep_neutral_z":{"grid":[-1.3169320622,-0.8976136007,-0.6614723971,-0.4691524627,-0.2963794343,-0.124230773,0.0538315229,0.2545115963,0.5133329847,0.9026113079,1.8086316499],"quantiles":[0.05,0.14,0.22999999999999998,0.32,0.41,0.49999999999999994,0.5900000000000001,0.68,0.77,0.86,0.95],"grid_mapping":[0,1,2,3,4,5,6,7,8,9,10],"pdp":{"MLP_shallow":[0.001042,0.002313,0.003092,0.003778,0.004455,0.005157,0.005885,0.006674,0.007598,0.008669,0.009782],"MLP_deep":[0.004798,0.00599,0.0066,0.007139,0.007618,0.008081,0.008501,0.008937,0.009398,0.009954,0.009874],"MLP_regularized":[0.005107,0.005692,0.006202,0.006746,0.007319,0.00792,0.008582,0.009317,0.010186,0.011159,0.010947],"Ridge":[0.004771,0.005709,0.006194,0.006567,0.006883,0.007182,0.007474,0.007781,0.008145,0.008621,0.0094],"RF":[0.004741,0.005042,0.004858,0.004387,0.005409,0.007412,0.008097,0.009117,0.009518,0.010012,0.009829]},"ice_keys":["202301|000001.SZ","202301|000002.SZ","202301|000006.SZ","202401|000001.SZ","202401|000002.SZ","202401|000006.SZ","202501|000001.SZ","202501|000007.SZ","202501|000009.SZ","202512|000001.SZ","202512|000007.SZ","202512|000009.SZ"],"ice_mlp":[[0.006874,0.006794,0.006672,0.006576,0.006525,0.006522,0.006533,0.006568,0.006591,0.006628,0.006989],[-0.001339,-0.000967,-3.7e-05,0.000174,0.000651,0.001356,0.0023,0.00345,0.004411,0.006281,0.006796],[0.000695,0.001367,0.001589,0.001992,0.003072,0.004001,0.004881,0.005623,0.006545,0.006591,0.007451],[0.006936,0.006758,0.006623,0.006541,0.006513,0.006487,0.006461,0.006476,0.006526,0.006591,0.006888],[-0.004592,-0.003284,-0.003215,-0.002586,-0.001819,-0.001171,-0.000472,0.000347,0.001913,0.004471,0.006591],[0.005059,0.007154,0.009121,0.010549,0.011572,0.01222,0.01278,0.013004,0.013544,0.012945,0.009853],[0.006943,0.006777,0.006659,0.006547,0.006512,0.006488,0.006492,0.006524,0.006591,0.006603,0.006942],[0.016063,0.018033,0.018666,0.01911,0.019423,0.019284,0.018525,0.01756,0.016396,0.015122,0.014903],[0.004736,0.004577,0.004412,0.004429,0.004467,0.004416,0.004366,0.004907,0.005552,0.006304,0.006591],[0.006945,0.006777,0.006659,0.006546,0.006512,0.006487,0.006491,0.006522,0.006589,0.006602,0.00694],[0.004082,0.005537,0.006087,0.006401,0.00628,0.006658,0.007902,0.008656,0.008471,0.0079,0.006591],[0.004791,0.004417,0.004377,0.004365,0.004461,0.004356,0.004147,0.004283,0.005002,0.006156,0.006591]]},"ln_mv":{"grid":[12.2327179698,12.5705118016,12.8154521534,13.0250438367,13.2275829313,13.4428455952,13.6819606447,13.9626512947,14.305818624,14.7672814223,15.6795847572],"quantiles":[0.05,0.14,0.22999999999999998,0.32,0.41,0.49999999999999994,0.5900000000000001,0.68,0.77,0.86,0.95],"grid_mapping":[0,1,2,3,4,5,6,7,8,9,10],"pdp":{"MLP_shallow":[0.021339,0.014808,0.010619,0.007428,0.004832,0.002623,0.000728,-0.000842,-0.002035,-0.002826,-0.003306],"MLP_deep":[0.022715,0.016346,0.012562,0.009747,0.007446,0.005481,0.003953,0.002815,0.001771,0.000708,-0.000629],"MLP_regularized":[0.023806,0.016581,0.012013,0.009025,0.006881,0.00516,0.003855,0.002887,0.002182,0.001654,0.001269],"Ridge":[0.01455,0.012085,0.010444,0.009138,0.007962,0.006804,0.005629,0.004401,0.003119,0.001777,0.000413],"RF":[0.021103,0.016447,0.014234,0.007877,0.005556,0.002273,0.002415,0.002666,0.001972,0.001926,0.000955]},"ice_keys":["202301|000001.SZ","202301|000002.SZ","202301|000006.SZ","202401|000001.SZ","202401|000002.SZ","202401|000006.SZ","202501|000001.SZ","202501|000007.SZ","202501|000009.SZ","202512|000001.SZ","202512|000007.SZ","202512|000009.SZ"],"ice_mlp":[[0.006742,0.006722,0.006754,0.006857,0.006948,0.006981,0.006912,0.006843,0.006769,0.00669,0.006661],[0.035621,0.030824,0.027773,0.022759,0.017395,0.011046,0.006558,0.005272,0.004147,0.003704,0.004037],[0.03283,0.023326,0.016559,0.011369,0.005973,0.002341,-0.000531,-0.003464,-0.005654,-0.007134,-0.008104],[0.012793,0.007814,0.006988,0.007021,0.007062,0.007144,0.00721,0.007121,0.00704,0.006946,0.006676],[0.025325,0.020496,0.015809,0.012178,0.010475,0.009459,0.008204,0.006591,0.006591,0.006591,0.006591],[0.031257,0.021695,0.014838,0.009914,0.005596,0.002094,-0.000898,-0.003615,-0.005844,-0.007302,-0.008424],[0.012338,0.007615,0.006981,0.007013,0.007068,0.007151,0.007192,0.007104,0.007027,0.006935,0.006668],[0.022597,0.014763,0.00805,0.00307,-0.00063,-0.002215,-0.002922,-0.003361,-0.00414,-0.005362,-0.007092],[0.0235,0.01461,0.010659,0.008893,0.007357,0.005799,0.004972,0.004821,0.004518,0.0045,0.003935],[0.01212,0.007515,0.006977,0.007009,0.00707,0.007153,0.007183,0.007096,0.007021,0.00693,0.006665],[0.023156,0.015209,0.008105,0.002894,-4.1e-05,-0.001542,-0.002843,-0.003755,-0.004641,-0.005727,-0.007843],[0.018033,0.010603,0.00928,0.008508,0.007727,0.00674,0.005853,0.005243,0.004834,0.004767,0.004457]]},"float_ratio":{"grid":[0.3076889223,0.4758542584,0.591483877,0.6833252571,0.7674112476,0.8487293655,0.9325294058,0.9878382759,0.9997641912,1.0],"quantiles":[0.05,0.14,0.22999999999999998,0.32,0.41,0.49999999999999994,0.5900000000000001,0.68,0.77,0.86,0.95],"grid_mapping":[0,1,2,3,4,5,6,7,8,9,9],"pdp":{"MLP_shallow":[0.007396,0.004501,0.00384,0.003711,0.00382,0.004146,0.00472,0.005255,0.00539,0.005393],"MLP_deep":[0.005314,0.006025,0.007458,0.008129,0.008532,0.008669,0.008697,0.008709,0.008719,0.008719],"MLP_regularized":[0.005838,0.006423,0.007395,0.008041,0.008515,0.008787,0.00893,0.008958,0.008961,0.008961],"Ridge":[0.005369,0.005921,0.006314,0.006633,0.00693,0.007223,0.00753,0.007736,0.007781,0.007782],"RF":[0.004994,0.004958,0.006737,0.006633,0.007053,0.006668,0.007499,0.00792,0.008236,0.008017]},"ice_keys":["202301|000001.SZ","202301|000002.SZ","202301|000006.SZ","202401|000001.SZ","202401|000002.SZ","202401|000006.SZ","202501|000001.SZ","202501|000007.SZ","202501|000009.SZ","202512|000001.SZ","202512|000007.SZ","202512|000009.SZ"],"ice_mlp":[[0.00455,0.005377,0.005842,0.006132,0.006414,0.006658,0.006835,0.006856,0.006854,0.006854],[0.009635,0.008512,0.007854,0.007036,0.006591,0.006591,0.004254,0.003102,0.002923,0.002919],[-0.001575,0.001436,0.002729,0.003172,0.00291,0.002245,0.001756,0.001246,0.00113,0.001128],[0.005188,0.005962,0.0062,0.006339,0.006412,0.006455,0.006473,0.006469,0.006466,0.006466],[0.006591,0.006591,0.006591,0.006591,0.006591,0.006591,0.00658,0.006207,0.006128,0.006127],[0.000852,0.004907,0.007633,0.008627,0.008282,0.007351,0.006037,0.005357,0.005289,0.00529],[0.005164,0.005923,0.006171,0.006322,0.006403,0.006453,0.006487,0.006491,0.006491,0.006491],[0.001455,0.011495,0.017792,0.021215,0.022099,0.021181,0.01996,0.019063,0.01891,0.018907],[0.00256,0.00358,0.004223,0.004699,0.004872,0.004947,0.004816,0.004464,0.004382,0.00438],[0.005188,0.005913,0.006163,0.006314,0.006396,0.006447,0.006479,0.006489,0.006489,0.006489],[-0.003254,-0.000836,0.00215,0.00457,0.006075,0.006607,0.006653,0.006397,0.006274,0.006272],[0.002525,0.00378,0.004572,0.004997,0.005247,0.005199,0.004938,0.004846,0.004786,0.004785]]}}};
+
+const COLORS = {
+  ink: "#3E2028",
+  body: "#4A4440",
+  muted: "#76675D",
+  gold: "#D4B48C",
+  grid: "#E9DFCC",
+  teal: "#35665F",
+  red: "#974F4E",
+  amber: "#C07A33",
+  blue: "#2F5D8A",
+  green: "#2E6B3A",
+  purple: "#7A4D8B",
+  slate: "#5C6B73"
+};
+const MODEL_COLORS = {
+  MLP_regularized: COLORS.red,
+  MLP_deep: COLORS.amber,
+  MLP_shallow: COLORS.purple,
+  RF: COLORS.teal,
+  OLS: COLORS.blue,
+  Ridge: COLORS.green,
+  EP_OLS: COLORS.slate,
+  EP_score: "#6A5A4F",
+  FrozenMean: "#999999"
+};
+
+function $(id) { return document.getElementById(id); }
+function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
+function tanhFn(z) { return Math.tanh(z); }
+function clearCanvas(c) {
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.fillStyle = "#FFFDF8";
+  ctx.fillRect(0, 0, c.width, c.height);
+  return ctx;
+}
+function drawAxes(ctx, pad, W, H, xMin, xMax, yMin, yMax, xLbl, yLbl, opts) {
+  opts = opts || {};
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const tx = x => pad.l + (x - xMin) / (xMax - xMin) * pw;
+  const ty = y => pad.t + ph - (y - yMin) / (yMax - yMin) * ph;
+  ctx.strokeStyle = COLORS.grid;
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const gx = pad.l + pw * i / 4;
+    ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+    const gy = pad.t + ph * i / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+  }
+  ctx.strokeStyle = "#8C7D70";
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(pad.l, pad.t, pw, ph);
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = "11px Menlo, sans-serif";
+  const xSpan = Math.abs(xMax - xMin), ySpan = Math.abs(yMax - yMin);
+  const xDec = xSpan < 0.002 ? 5 : (xSpan < 0.05 ? 4 : (xSpan > 10 ? 0 : 2));
+  const yDec = ySpan < 0.002 ? 5 : (ySpan < 0.05 ? 4 : (ySpan < 1 ? 2 : 1));
+  if (!opts.hideXTicks) {
+    ctx.textAlign = "center";
+    for (let i = 0; i <= 4; i++) {
+      const xv = xMin + (xMax - xMin) * i / 4;
+      ctx.fillText(Math.abs(xv) < 1e-12 ? "0" : xv.toFixed(xDec), pad.l + pw * i / 4, pad.t + ph + 16);
+    }
+  }
+  ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const yv = yMin + (yMax - yMin) * (4 - i) / 4;
+    ctx.fillText(Math.abs(yv) < 1e-12 ? "0" : yv.toFixed(yDec), pad.l - 6, pad.t + ph * i / 4 + 4);
+  }
+  if (xLbl) { ctx.textAlign = "center"; ctx.fillStyle = COLORS.ink; ctx.font = "12px PingFang SC, sans-serif"; ctx.fillText(xLbl, pad.l + pw / 2, H - 6); }
+  if (yLbl) { ctx.save(); ctx.translate(opts.yLabelX ?? 14, pad.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillStyle = COLORS.ink; ctx.font = "12px PingFang SC, sans-serif"; ctx.fillText(yLbl, 0, 0); ctx.restore(); }
+  return { tx, ty, pw, ph };
+}
+
+/* ==================== TAB NAVIGATION ==================== */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* ==================== TAB 1: NEURON, PERCEPTRON, XOR ==================== */
+// All five neuron sliders and the perceptron learning rate move in tenths.
+const toTenths = value => Math.round(value * 10);
+function sliderNetInput(x1, x2, w1, w2, b) {
+  return (toTenths(w1) * toTenths(x1) + toTenths(w2) * toTenths(x2) + 10 * toTenths(b)) / 100;
+}
+function renderNeuron() {
+  const x1 = +$("nx1").value, x2 = +$("nx2").value, w1 = +$("nw1").value, w2 = +$("nw2").value, b = +$("nb").value;
+  $("v-nx1").textContent = x1.toFixed(1);
+  $("v-nx2").textContent = x2.toFixed(1);
+  $("v-nw1").textContent = w1.toFixed(1);
+  $("v-nw2").textContent = w2.toFixed(1);
+  $("v-nb").textContent = b.toFixed(1);
+  const z = sliderNetInput(x1, x2, w1, w2, b);
+  const norm = Math.hypot(w1, w2);
+  $("k-nz").textContent = z.toFixed(3);
+  $("k-nstep").textContent = z > 0 ? "1" : "0";
+  $("k-nsig").textContent = sigmoid(z).toFixed(3);
+  $("k-ntanh").textContent = tanhFn(z).toFixed(3);
+  $("k-nrelu").textContent = Math.max(0, z).toFixed(3);
+  $("k-ndist").textContent = norm > 1e-6 ? (Math.abs(b) / norm).toFixed(3) : "无分界直线";
+
+  const c = $("c-neuron"), ctx = clearCanvas(c);
+  const pad = { l: 48, r: 20, t: 20, b: 36 };
+  const { tx, ty, pw, ph } = drawAxes(ctx, pad, c.width, c.height, -2.5, 2.5, -2.5, 2.5, "x₁", "x₂");
+  // Shade positive half-plane
+  const step = 10;
+  for (let px = pad.l; px < pad.l + pw; px += step) {
+    for (let py = pad.t; py < pad.t + ph; py += step) {
+      const gx = -2.5 + (px - pad.l) / pw * 5;
+      const gy = 2.5 - (py - pad.t) / ph * 5;
+      const val = w1 * gx + w2 * gy + b;
+      ctx.fillStyle = val > 0 ? "rgba(53,102,95,0.12)" : "rgba(151,79,78,0.08)";
+      ctx.fillRect(px, py, step, step);
+    }
+  }
+  // Draw zero axes
+  ctx.strokeStyle = "#B8AA96"; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(tx(-2.5), ty(0)); ctx.lineTo(tx(2.5), ty(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx(0), ty(-2.5)); ctx.lineTo(tx(0), ty(2.5)); ctx.stroke();
+  ctx.setLineDash([]);
+  // Boundary line w1*x + w2*y + b = 0
+  if (norm > 1e-4) {
+    ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    if (Math.abs(w2) > 1e-4) {
+      ctx.moveTo(tx(-2.5), ty((-b - w1 * (-2.5)) / w2));
+      ctx.lineTo(tx(2.5), ty((-b - w1 * 2.5) / w2));
+    } else {
+      const vx = -b / w1;
+      ctx.moveTo(tx(vx), ty(-2.5)); ctx.lineTo(tx(vx), ty(2.5));
+    }
+    ctx.stroke();
+    // Normal vector from closest point on boundary
+    const x0 = -b * w1 / (norm * norm), y0 = -b * w2 / (norm * norm);
+    const nx = x0 + w1 / norm * 0.9, ny = y0 + w2 / norm * 0.9;
+    ctx.strokeStyle = COLORS.teal; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(tx(x0), ty(y0)); ctx.lineTo(tx(nx), ty(ny)); ctx.stroke();
+    ctx.fillStyle = COLORS.teal; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("法向量 w", tx(nx) + 4, ty(ny));
+  }
+  // Query point
+  ctx.fillStyle = z > 0 ? COLORS.teal : COLORS.red;
+  ctx.beginPath(); ctx.arc(tx(x1), ty(x2), 7.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = COLORS.ink; ctx.font = "bold 12px Menlo, sans-serif"; ctx.textAlign = "left";
+  const pointLabel = `(${x1.toFixed(1)}, ${x2.toFixed(1)}) z=${z.toFixed(2)}`;
+  const pointLabelWidth = ctx.measureText(pointLabel).width;
+  const pointLabelX = tx(x1) + 10 + pointLabelWidth <= c.width - pad.r
+    ? tx(x1) + 10 : Math.max(pad.l + 6, tx(x1) - 10 - pointLabelWidth);
+  ctx.fillText(pointLabel, pointLabelX, ty(x2) - 18);
+}
+["nx1", "nx2", "nw1", "nw2", "nb"].forEach(id => $(id).addEventListener("input", renderNeuron));
+
+const PERC_DATA = {
+  AND: [{ x: [0, 0], y: -1 }, { x: [0, 1], y: -1 }, { x: [1, 0], y: -1 }, { x: [1, 1], y: 1 }],
+  OR:  [{ x: [0, 0], y: -1 }, { x: [0, 1], y: 1 }, { x: [1, 0], y: 1 }, { x: [1, 1], y: 1 }],
+  XOR: [{ x: [0, 0], y: -1 }, { x: [0, 1], y: 1 }, { x: [1, 0], y: 1 }, { x: [1, 1], y: -1 }]
+};
+let percState = { wTicks: [0, 0], bTicks: 0, step: 0, idx: 0, updates: 0, lastMsg: "初始状态：w=(0,0), b=0。" };
+function resetPerc() {
+  percState = { wTicks: [0, 0], bTicks: 0, step: 0, idx: 0, updates: 0, lastMsg: "已重置：w=(0,0), b=0。点击“单步更新”开始遍历四点。" };
+  renderPerc();
+}
+function signedPercMargin(pt) {
+  return pt.y * (percState.wTicks[0] * pt.x[0] + percState.wTicks[1] * pt.x[1] + percState.bTicks) / 10;
+}
+function stepPerc(times) {
+  const pts = PERC_DATA[$("p-task").value];
+  const etaTicks = toTenths(+$("p-eta").value);
+  for (let t = 0; t < times; t++) {
+    const pt = pts[percState.idx];
+    const margin = signedPercMargin(pt);
+    percState.step++;
+    if (margin <= 0) {
+      percState.wTicks[0] += etaTicks * pt.y * pt.x[0];
+      percState.wTicks[1] += etaTicks * pt.y * pt.x[1];
+      percState.bTicks += etaTicks * pt.y;
+      percState.updates++;
+      percState.lastMsg = `第 ${percState.step} 步：样本 (${pt.x[0]},${pt.x[1]}), y=${pt.y>0?"+1":"-1"} 触发更新（带符号分数=${margin.toFixed(2)}≤0）→ 更新后 w=(${(percState.wTicks[0] / 10).toFixed(2)}, ${(percState.wTicks[1] / 10).toFixed(2)}), b=${(percState.bTicks / 10).toFixed(2)}。`;
+    } else {
+      percState.lastMsg = `第 ${percState.step} 步：样本 (${pt.x[0]},${pt.x[1]}) 已正确分类（带符号分数=${margin.toFixed(2)}>0），参数不变。`;
+    }
+    percState.idx = (percState.idx + 1) % pts.length;
+  }
+  renderPerc();
+}
+function renderPerc() {
+  $("v-peta").textContent = (+$("p-eta").value).toFixed(1);
+  const task = $("p-task").value, pts = PERC_DATA[task];
+  const c = $("c-perc"), ctx = clearCanvas(c);
+  const pad = { l: 46, r: 20, t: 20, b: 36 };
+  const { tx, ty, pw, ph } = drawAxes(ctx, pad, c.width, c.height, -0.5, 1.5, -0.5, 1.5, "x₁", "x₂");
+  const [w1, w2] = percState.wTicks.map(ticks => ticks / 10), b = percState.bTicks / 10;
+  if (Math.hypot(w1, w2) > 1e-6) {
+    for (let px = pad.l; px < pad.l + pw; px += 10) {
+      for (let py = pad.t; py < pad.t + ph; py += 10) {
+        const gx = -0.5 + (px - pad.l) / pw * 2, gy = 1.5 - (py - pad.t) / ph * 2;
+        ctx.fillStyle = (w1 * gx + w2 * gy + b > 0) ? "rgba(53,102,95,0.13)" : "rgba(151,79,78,0.09)";
+        ctx.fillRect(px, py, 10, 10);
+      }
+    }
+    ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.4; ctx.beginPath();
+    if (Math.abs(w2) > 1e-4) {
+      ctx.moveTo(tx(-0.5), ty((-b - w1 * (-0.5)) / w2));
+      ctx.lineTo(tx(1.5), ty((-b - w1 * 1.5) / w2));
+    } else {
+      const vx = -b / w1;
+      ctx.moveTo(tx(vx), ty(-0.5)); ctx.lineTo(tx(vx), ty(1.5));
+    }
+    ctx.stroke();
+  }
+  let wrong = 0;
+  pts.forEach((pt, i) => {
+    const m = signedPercMargin(pt);
+    if (m <= 0) wrong++;
+    ctx.fillStyle = pt.y > 0 ? COLORS.teal : COLORS.red;
+    ctx.beginPath(); ctx.arc(tx(pt.x[0]), ty(pt.x[1]), 9, 0, Math.PI * 2); ctx.fill();
+    if (m <= 0) { ctx.strokeStyle = COLORS.amber; ctx.lineWidth = 3; ctx.stroke(); }
+    ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(pt.y > 0 ? "+1" : "-1", tx(pt.x[0]), ty(pt.x[1]) + 4);
+  });
+  const status = wrong === 0 ? "已完全分开（收敛！）" : `错分或位于边界：${wrong}/4${task === "XOR" ? "（XOR 线性不可分，永不归零）" : ""}`;
+  $("note-perc").textContent = `${percState.lastMsg} 累计更新 ${percState.updates} 次 · ${status}`;
+}
+$("p-task").addEventListener("change", resetPerc);
+$("p-eta").addEventListener("input", renderPerc);
+$("p-step").addEventListener("click", () => stepPerc(1));
+$("p-run10").addEventListener("click", () => stepPerc(10));
+$("p-reset").addEventListener("click", resetPerc);
+
+function renderXor() {
+  const b1 = +$("xb1").value, b2 = +$("xb2").value;
+  $("v-xb1").textContent = b1.toFixed(1);
+  $("v-xb2").textContent = b2.toFixed(1);
+  const c = $("c-xor"), ctx = clearCanvas(c);
+  // Left half: original space (x1, x2)
+  const mid = c.width / 2;
+  const padL = { l: 42, r: mid + 14, t: 28, b: 36 };
+  const pL = drawAxes(ctx, padL, c.width, c.height, -0.4, 1.4, -0.4, 1.4, "原空间 x₁", "x₂");
+  for (let px = padL.l; px < padL.l + pL.pw; px += 8) {
+    for (let py = padL.t; py < padL.t + pL.ph; py += 8) {
+      const gx = -0.4 + (px - padL.l) / pL.pw * 1.8, gy = 1.4 - (py - padL.t) / pL.ph * 1.8;
+      const h1 = (gx + gy + b1 >= 0) ? 1 : 0;
+      const h2 = (gx + gy + b2 >= 0) ? 1 : 0;
+      const out = (h1 - 2 * h2 - 0.5 >= 0) ? 1 : 0;
+      ctx.fillStyle = out ? "rgba(53,102,95,0.18)" : "rgba(151,79,78,0.08)";
+      ctx.fillRect(px, py, 8, 8);
+    }
+  }
+  ctx.strokeStyle = COLORS.teal; ctx.lineWidth = 1.8; ctx.setLineDash([5, 3]);
+  [b1, b2].forEach(bb => {
+    ctx.beginPath(); ctx.moveTo(pL.tx(-0.4), pL.ty(-bb + 0.4)); ctx.lineTo(pL.tx(1.4), pL.ty(-bb - 1.4)); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  const xorPts = [[0,0,0],[0,1,1],[1,0,1],[1,1,0]];
+  let ok = 0;
+  xorPts.forEach(([x1, x2, y]) => {
+    const h1 = (x1 + x2 + b1 >= 0) ? 1 : 0, h2 = (x1 + x2 + b2 >= 0) ? 1 : 0;
+    const pred = (h1 - 2 * h2 - 0.5 >= 0) ? 1 : 0;
+    if (pred === y) ok++;
+    ctx.fillStyle = y ? COLORS.teal : COLORS.red;
+    ctx.beginPath(); ctx.arc(pL.tx(x1), pL.ty(x2), 8, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = COLORS.ink; ctx.font = "bold 12px PingFang SC, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("原空间 (x₁, x₂)：斜带区域", padL.l + pL.pw / 2, 17);
+
+  // Right half: hidden space (h1, h2)
+  const padR = { l: mid + 44, r: 16, t: 28, b: 36 };
+  const pR = drawAxes(ctx, padR, c.width, c.height, -0.3, 1.3, -0.3, 1.3, "隐藏空间 h₁", "h₂", { yLabelX: mid + 14 });
+  // Output line h1 - 2*h2 - 0.5 = 0 => h2 = (h1 - 0.5)/2
+  ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(pR.tx(-0.3), pR.ty((-0.3 - 0.5) / 2)); ctx.lineTo(pR.tx(1.3), pR.ty((1.3 - 0.5) / 2)); ctx.stroke();
+  const seen = {};
+  xorPts.forEach(([x1, x2, y]) => {
+    const h1 = (x1 + x2 + b1 >= 0) ? 1 : 0, h2 = (x1 + x2 + b2 >= 0) ? 1 : 0;
+    const key = `${h1},${h2}`;
+    seen[key] = (seen[key] || 0) + 1;
+    const off = (seen[key] - 1) * 0.06;
+    ctx.fillStyle = y ? COLORS.teal : COLORS.red;
+    ctx.beginPath(); ctx.arc(pR.tx(h1 + off), pR.ty(h2 + off), 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = COLORS.ink; ctx.font = "11px Menlo, sans-serif"; ctx.textAlign = "left";
+    const pointLabel = `(${x1},${x2})`;
+    const pointLabelWidth = ctx.measureText(pointLabel).width;
+    const pointX = pR.tx(h1 + off);
+    const labelX = pointX + 9 + pointLabelWidth <= c.width - padR.r ? pointX + 9 : pointX - 9 - pointLabelWidth;
+    ctx.fillText(pointLabel, labelX, pR.ty(h2 + off) + (seen[key] > 1 ? 20 : -12));
+  });
+  ctx.fillStyle = COLORS.ink; ctx.font = "bold 12px PingFang SC, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("隐藏空间 (h₁, h₂)：输出直线", padR.l + pR.pw / 2, 17);
+  $("note-xor").textContent = `当前两层网络分对 ${ok}/4 个 XOR 样本。${ok === 4 ? "正类点 (0,1) 与 (1,0) 已折叠重合于 (1,0)，输出层用一条直线即可切分！" : "试着调回 b₁=-0.5, b₂=-1.5，把 (0,1) 与 (1,0) 精准卡在两条虚线之间。"}`;
+}
+["xb1", "xb2"].forEach(id => $(id).addEventListener("input", renderXor));
+$("x-reset").addEventListener("click", () => { $("xb1").value = -0.5; $("xb2").value = -1.5; renderXor(); });
+
+/* ==================== TAB 2: ACTIVATIONS, VANISHING, SOFTMAX ==================== */
+function renderActivations() {
+  const z0 = +$("az").value, gam = +$("al").value, alp = +$("ae").value;
+  $("v-az").textContent = z0.toFixed(1);
+  $("v-al").textContent = gam.toFixed(2);
+  $("v-ae").textContent = alp.toFixed(1);
+  const fns = [
+    { name: "Sigmoid", col: COLORS.blue, f: z => sigmoid(z), d: z => { const s = sigmoid(z); return s * (1 - s); } },
+    { name: "Tanh", col: COLORS.teal, f: z => tanhFn(z), d: z => { const t = tanhFn(z); return 1 - t * t; } },
+    { name: "ReLU", col: COLORS.red, kink: true, f: z => Math.max(0, z), d: z => z > 0 ? 1 : 0 },
+    { name: `Leaky ReLU (γ=${gam.toFixed(2)})`, col: COLORS.amber, kink: gam !== 1, f: z => z > 0 ? z : gam * z, d: z => z > 0 ? 1 : gam },
+    { name: `ELU (α=${alp.toFixed(1)})`, col: COLORS.purple, kink: alp !== 1, f: z => z > 0 ? z : alp * (Math.exp(z) - 1), d: z => z > 0 ? 1 : alp * Math.exp(z) },
+    { name: "Softplus", col: COLORS.green, f: z => Math.log(1 + Math.exp(z)), d: z => sigmoid(z) }
+  ];
+  const c = $("c-act"), ctx = clearCanvas(c), mid = c.width / 2;
+  // Left: f(z)
+  const pL = drawAxes(ctx, { l: 50, r: mid + 20, t: 30, b: 36 }, c.width, c.height, -5, 5, -2.1, 5.1, "净输入 z", "激活值 f(z)");
+  ctx.fillStyle = COLORS.ink; ctx.font = "bold 13px PingFang SC, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("函数曲线 f(z)", 50 + pL.pw / 2, 18);
+  // Right: f'(z)
+  const pR = drawAxes(ctx, { l: mid + 50, r: 20, t: 30, b: 36 }, c.width, c.height, -5, 5, -0.1, Math.max(1.3, alp + 0.1), "净输入 z", "导数 f'(z)", { yLabelX: mid + 14 });
+  ctx.fillStyle = COLORS.ink; ctx.font = "bold 13px PingFang SC, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("导数曲线 f'(z)", mid + 50 + pR.pw / 2, 18);
+
+  // Cursor line z0
+  [pL, pR].forEach(p => {
+    ctx.strokeStyle = "#8C7D70"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(p.tx(z0), 30); ctx.lineTo(p.tx(z0), c.height - 36); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  fns.forEach(fn => {
+    ctx.strokeStyle = fn.col; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const z = -5 + 10 * i / 200;
+      const y = fn.f(z);
+      if (i === 0) ctx.moveTo(pL.tx(z), pL.ty(y)); else ctx.lineTo(pL.tx(z), pL.ty(y));
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const z = -5 + 10 * i / 200;
+      const dy = fn.d(z);
+      if (fn.kink && i === 100) continue;
+      if (i === 0 || (fn.kink && i === 101)) ctx.moveTo(pR.tx(z), pR.ty(dy)); else ctx.lineTo(pR.tx(z), pR.ty(dy));
+    }
+    ctx.stroke();
+    // Dots at z0
+    ctx.fillStyle = fn.col;
+    ctx.beginPath(); ctx.arc(pL.tx(z0), pL.ty(fn.f(z0)), 4.5, 0, Math.PI * 2); ctx.fill();
+    if (!(z0 === 0 && fn.kink)) {
+      ctx.beginPath(); ctx.arc(pR.tx(z0), pR.ty(fn.d(z0)), 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  let rows = `<thead><tr><th>激活函数</th><th class="num">f(${z0.toFixed(1)})</th><th class="num">导数 f'(${z0.toFixed(1)})</th><th>特点提示</th></tr></thead><tbody>`;
+  const hints = [
+    "原点导数为 0.25；z=±5 时约 0.00665，仅为原点斜率的 1/38",
+    "关于原点对称，可输出正负值；样本输出均值取决于输入分布",
+    "正半轴导数为 1，负半轴为 0。零点有折角，反传常取 0",
+    "负半轴保留固定斜率 γ，避免负侧梯度处处为零",
+    "负侧趋近 −α。零点左导数为 α、右导数为 1",
+    "ReLU 的处处可导光滑近似，导数恰为 Sigmoid"
+  ];
+  fns.forEach((fn, i) => {
+    const kink = z0 === 0 && fn.kink;
+    const slope = kink ? "零点不可导" : fn.d(z0).toFixed(4);
+    rows += `<tr><td><span class="dot" style="background:${fn.col};margin-right:6px;"></span><b>${fn.name}</b></td><td class="num">${fn.f(z0).toFixed(4)}</td><td class="num">${slope}</td><td>${hints[i]}</td></tr>`;
+  });
+  rows += "</tbody>";
+  $("tbl-act").innerHTML = rows;
+  const gamma = +$("prelu").value;
+  $("v-prelu").textContent = gamma.toFixed(1);
+  const y = Math.max(0, z0) + gamma * Math.min(0, z0);
+  $("note-prelu").textContent = `PReLU 的负侧斜率在训练中学习。γ=${gamma.toFixed(1)}、z=${z0.toFixed(1)} 时，max(0,z)+γ min(0,z)=${y.toFixed(3)}。试把 z 调到 −1、γ 调到 2，输出为 −2。`;
+}
+["az", "al", "ae", "prelu"].forEach(id => $(id).addEventListener("input", renderActivations));
+
+function renderVanishing() {
+  const L = +$("vl").value, w = +$("vw").value;
+  $("v-vl").textContent = L;
+  $("v-vw").textContent = w.toFixed(2);
+  const c = $("c-vanish"), ctx = clearCanvas(c);
+  const pad = { l: 56, r: 22, t: 24, b: 36 };
+  const series = [
+    { name: "Sigmoid 上界 (0.25·|w|)ˡ", col: COLORS.blue, base: 0.25 * w },
+    { name: "Tanh 示例导数 (0.65·|w|)ˡ", col: COLORS.teal, base: 0.65 * w },
+    { name: "ReLU 正区 (1.0·|w|)ˡ", col: COLORS.red, base: 1.0 * w }
+  ];
+  const yMin = Math.min(-1, Math.floor(L * Math.log10(0.25 * w)));
+  const yMax = Math.max(1, Math.ceil(L * Math.log10(w)));
+  const { tx, ty } = drawAxes(ctx, pad, c.width, c.height, 1, L, yMin, yMax, "反向传播跨过层数 l", "log₁₀(激活导数×|w| 链式连乘)");
+  // zero line
+  ctx.strokeStyle = "#9A8B7A"; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(tx(1), ty(0)); ctx.lineTo(tx(L), ty(0)); ctx.stroke();
+  ctx.setLineDash([]);
+  series.forEach((s, idx) => {
+    ctx.strokeStyle = s.col; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let l = 1; l <= L; l++) {
+      const lv = l * Math.log10(s.base);
+      if (l === 1) ctx.moveTo(tx(l), ty(lv)); else ctx.lineTo(tx(l), ty(lv));
+    }
+    ctx.stroke();
+    ctx.fillStyle = s.col; ctx.font = "bold 12px PingFang SC, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(s.name, pad.l + 10, pad.t + 18 + idx * 18);
+  });
+  const sigVal = Math.pow(0.25 * w, L), tanhVal = Math.pow(0.65 * w, L), reluVal = Math.pow(w, L);
+  $("note-vanish").textContent = `${L} 层且 |w|=${w.toFixed(2)} 时：Sigmoid 连乘上界（σ'(0)=0.25）为 ${sigVal.toExponential(2)}；Tanh 取非原点示例导数 0.65（其原点处最大导数为 1）连乘为 ${tanhVal.toExponential(2)}；ReLU 正区连乘为 ${reluVal.toExponential(2)}。${w > 1.05 ? "（这一标量链的 ReLU 单元全在正区，因此 |w|>1 时乘积增长。矩阵网络还受传播方向影响。）" : ""}`;
+}
+["vl", "vw"].forEach(id => $(id).addEventListener("input", renderVanishing));
+
+function softmaxAtTemperature(logits, temperature) {
+  const scaled = logits.map(z => z / temperature);
+  const maxScaled = Math.max(...scaled);
+  const weights = scaled.map(v => Math.exp(v - maxScaled));
+  const total = weights.reduce((sum, value) => sum + value, 0);
+  return { probs: weights.map(v => v / total), maxScaled };
+}
+
+function formatSoftmaxProbability(probability) {
+  const percent = 100 * probability;
+  if (percent < 0.05) return percent.toExponential(2) + "%";
+  if (percent >= 99.95) return ">99.9%";
+  return percent.toFixed(1) + "%";
+}
+
+function renderSoftmax() {
+  const zs = [+$("sz1").value, +$("sz2").value, +$("sz3").value];
+  const T = +$("st").value;
+  $("v-sz1").textContent = zs[0].toFixed(1);
+  $("v-sz2").textContent = zs[1].toFixed(1);
+  $("v-sz3").textContent = zs[2].toFixed(1);
+  $("v-st").textContent = T.toFixed(1);
+  const { probs, maxScaled } = softmaxAtTemperature(zs, T);
+  const c = $("c-soft"), ctx = clearCanvas(c);
+  const pad = { l: 50, r: 24, t: 26, b: 52 };
+  const { tx, ty, pw, ph } = drawAxes(ctx, pad, c.width, c.height, 0, 3, 0, 1, "类别 k", "Softmax 概率", {hideXTicks: true});
+  const cols = [COLORS.teal, COLORS.amber, COLORS.red];
+  probs.forEach((p, i) => {
+    const cx = pad.l + (i + 0.5) * (pw / 3), bw = pw / 5;
+    ctx.fillStyle = cols[i];
+    ctx.fillRect(cx - bw / 2, ty(p), bw, ty(0) - ty(p));
+    ctx.fillStyle = COLORS.ink; ctx.font = "bold 13px Menlo, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(formatSoftmaxProbability(p), cx, ty(p) - 8);
+    ctx.fillText(`类 ${i + 1} (z=${zs[i].toFixed(1)})`, cx, pad.t + ph + 28);
+  });
+  $("note-soft").textContent = `减去最大值 max(z/T)=${maxScaled.toFixed(2)} 后指数项不溢出且概率完全不变；降低温度会把概率集中到最大 logit 对应的类别；并列最大值平分这部分概率。升高温度则趋向均匀。`;
+}
+["sz1", "sz2", "sz3", "st"].forEach(id => $(id).addEventListener("input", renderSoftmax));
+
+/* ==================== TAB 3: BACKPROP & GRADCHECK ==================== */
+function renderBP() {
+  const x = +$("bpx").value, w = +$("bpw").value, v1 = +$("bpv1").value, v2 = +$("bpv2").value, eta = +$("bpeta").value;
+  const mode = $("bp-mode").value;
+  $("v-bpx").textContent = x.toFixed(1);
+  $("v-bpw").textContent = w.toFixed(1);
+  $("v-bpv1").textContent = v1.toFixed(1);
+  $("v-bpv2").textContent = v2.toFixed(1);
+  $("v-bpeta").textContent = eta.toFixed(2);
+  const z = w * x, a = Math.max(0, z), fp = z > 0 ? 1 : 0;
+  const y1 = v1 * a, y2 = v2 * a;
+  const L = 0.5 * (y1 * y1 + y2 * y2);
+  const d1 = y1, d2 = y2;
+  const b1 = v1 * d1, b2 = v2 * d2;
+  const delta = fp * (b1 + b2);
+  const gw = delta * x;
+  const gv1 = d1 * a;
+  const gv2 = d2 * a;
+  const wNew = w - eta * gw;
+  const v1New = mode === "sync" ? v1 - eta * gv1 : v1;
+  const v2New = mode === "sync" ? v2 - eta * gv2 : v2;
+  const aNew = Math.max(0, wNew * x);
+  const LNew = 0.5 * (Math.pow(v1New * aNew, 2) + Math.pow(v2New * aNew, 2));
+  const LSync = 0.5 * (Math.pow((v1 - eta * gv1) * aNew, 2) + Math.pow((v2 - eta * gv2) * aNew, 2));
+  const LWOnly = 0.5 * (Math.pow(v1 * aNew, 2) + Math.pow(v2 * aNew, 2));
+
+  const c = $("c-bp"), ctx = clearCanvas(c);
+  const nodes = [
+    { x: 110, y: 165, r: 36, t: `x=${x.toFixed(1)}`, sub: "输入", col: COLORS.blue },
+    { x: 350, y: 165, r: 42, t: `z=${z.toFixed(2)}`, sub: `ReLU→a=${a.toFixed(2)}`, col: COLORS.teal },
+    { x: 650, y: 85,  r: 40, t: `ŷ₁=${y1.toFixed(2)}`, sub: `δ₁=${d1.toFixed(2)}`, col: COLORS.amber },
+    { x: 650, y: 245, r: 40, t: `ŷ₂=${y2.toFixed(2)}`, sub: `δ₂=${d2.toFixed(2)}`, col: COLORS.amber },
+    { x: 960, y: 165, r: 44, t: `L=${L.toFixed(3)}`, sub: "半平方损失", col: COLORS.red }
+  ];
+  function edge(n1, n2, fwdTxt, bwdTxt, yOff) {
+    ctx.strokeStyle = COLORS.teal; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(n1.x + n1.r, n1.y - 6); ctx.lineTo(n2.x - n2.r, n2.y - 6); ctx.stroke();
+    ctx.strokeStyle = COLORS.red; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(n2.x - n2.r, n2.y + 8); ctx.lineTo(n1.x + n1.r, n1.y + 8); ctx.stroke();
+    ctx.setLineDash([]);
+    const mx = (n1.x + n2.x) / 2, my = (n1.y + n2.y) / 2 + (yOff || 0);
+    ctx.fillStyle = COLORS.teal; ctx.font = "bold 12px Menlo, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(fwdTxt, mx, my - 14);
+    ctx.fillStyle = COLORS.red;
+    ctx.fillText(bwdTxt, mx, my + 24);
+  }
+  edge(nodes[0], nodes[1], `w = ${w.toFixed(2)}`, `∂L/∂w = δ·x = ${gw.toFixed(3)}`, 0);
+  edge(nodes[1], nodes[2], `v₁ = ${v1.toFixed(2)}`, `v₁δ₁=${b1.toFixed(2)} | ∂L/∂v₁=${gv1.toFixed(2)}`, -12);
+  edge(nodes[1], nodes[3], `v₂ = ${v2.toFixed(2)}`, `v₂δ₂=${b2.toFixed(2)} | ∂L/∂v₂=${gv2.toFixed(2)}`, 14);
+  edge(nodes[2], nodes[4], "½ŷ₁²", "∂L/∂ŷ₁ = ŷ₁", -10);
+  edge(nodes[3], nodes[4], "½ŷ₂²", "∂L/∂ŷ₂ = ŷ₂", 12);
+
+  nodes.forEach(n => {
+    ctx.fillStyle = n.col; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 13px Menlo, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(n.t, n.x, n.y - 2);
+    ctx.font = "11px PingFang SC, sans-serif";
+    ctx.fillText(n.sub, n.x, n.y + 15);
+  });
+  ctx.fillStyle = COLORS.red; ctx.font = "bold 13px PingFang SC, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(`汇合相加：δ = f'(z)·(${b1.toFixed(2)} + ${b2.toFixed(2)}) = ${delta.toFixed(3)}`, 350, 295);
+
+  $("kpi-bp").innerHTML = `
+    <div class="kpi"><div class="k">隐藏误差 δ</div><div class="v">${delta.toFixed(4)}</div></div>
+    <div class="kpi red"><div class="k">三项梯度 (∂w, ∂v₁, ∂v₂)</div><div class="v">${gw.toFixed(2)}, ${gv1.toFixed(2)}, ${gv2.toFixed(2)}</div></div>
+    <div class="kpi"><div class="k">更新后 (w, v₁, v₂)</div><div class="v">${wNew.toFixed(2)}, ${v1New.toFixed(2)}, ${v2New.toFixed(2)}</div></div>
+    <div class="kpi amber"><div class="k">当前模式新损失 L</div><div class="v">${L.toFixed(5)} → ${LNew.toFixed(7)}</div></div>
+  `;
+  $("note-bp").textContent = mode === "sync"
+    ? `三权重同步更新：按更新前权重算齐三项梯度后再同步步进，新损失 L = ${LSync.toFixed(7)}（对照：若固定 v₁, v₂ 仅更新 w，新损失为 ${LWOnly.toFixed(5)}）。`
+    : `单权重更新对照：本模式刻意固定两条输出权重 v₁, v₂、仅更新隐藏权重 w，新损失 L = ${LWOnly.toFixed(5)}（对照：若三权重同步更新，新损失为 ${LSync.toFixed(7)}）。`;
+}
+["bpx", "bpw", "bpv1", "bpv2", "bpeta"].forEach(id => $(id).addEventListener("input", renderBP));
+$("bp-mode").addEventListener("change", renderBP);
+$("bp-reset").addEventListener("click", () => {
+  $("bpx").value = 2.0; $("bpw").value = 0.5; $("bpv1").value = 1.0; $("bpv2").value = -0.5; $("bpeta").value = 0.10; $("bp-mode").value = "sync"; renderBP();
+});
+
+function renderGradCheck() {
+  const mode = $("gc-mode").value, expSel = +$("gceps").value;
+  $("v-gceps").textContent = expSel;
+  const exps = [];
+  for (let e = -14; e <= -1; e += 0.5) exps.push(e);
+  const fSmooth = z => Math.pow(Math.tanh(z) - 0.3, 2);
+  const dfSmooth = z => 2 * (Math.tanh(z) - 0.3) * (1 - Math.pow(Math.tanh(z), 2));
+  const fKink = z => Math.max(0, z);
+  const dfKink = () => 0; // subgradient 0 at z=0
+
+  const zTest = mode === "smooth" ? 1.0 : 0.0;
+  const gAnalytic = mode === "smooth" ? dfSmooth(zTest) : dfKink();
+  const f = mode === "smooth" ? fSmooth : fKink;
+  const pts = exps.map(e => {
+    const eps = Math.pow(10, e);
+    const gNum = (f(zTest + eps) - f(zTest - eps)) / (2 * eps);
+    const denom = Math.abs(gNum) + Math.abs(gAnalytic);
+    const rel = denom > 0 ? Math.abs(gNum - gAnalytic) / denom : 0;
+    return { e, rel: Math.max(1e-15, rel), gNum };
+  });
+
+  const c = $("c-gc"), ctx = clearCanvas(c);
+  const pad = { l: 60, r: 26, t: 26, b: 38 };
+  const { tx, ty } = drawAxes(ctx, pad, c.width, c.height, -14, -1, -13, 1, "log₁₀(步长 ε)", "log₁₀(相对误差)");
+  // Threshold line 1e-7
+  ctx.strokeStyle = COLORS.green; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(tx(-14), ty(-7)); ctx.lineTo(tx(-1), ty(-7)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = COLORS.green; ctx.font = "12px PingFang SC, sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("此例参考线 10⁻⁷", tx(-13.8), ty(-7) - 6);
+
+  ctx.strokeStyle = mode === "smooth" ? COLORS.teal : COLORS.red; ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const ly = Math.max(-13, Math.min(1, Math.log10(p.rel)));
+    if (i === 0) ctx.moveTo(tx(p.e), ty(ly)); else ctx.lineTo(tx(p.e), ty(ly));
+  });
+  ctx.stroke();
+
+  const cur = pts.reduce((a, b) => Math.abs(b.e - expSel) < Math.abs(a.e - expSel) ? b : a);
+  const lyCur = Math.max(-13, Math.min(1, Math.log10(cur.rel)));
+  ctx.fillStyle = COLORS.ink; ctx.beginPath(); ctx.arc(tx(cur.e), ty(lyCur), 6, 0, Math.PI * 2); ctx.fill();
+  $("note-gc").textContent = mode === "smooth"
+    ? `当前 ε = 10^(${expSel})：解析梯度 = ${gAnalytic.toFixed(8)}，中心差分 = ${cur.gNum.toFixed(8)}，相对误差 = ${cur.rel.toExponential(2)}。此例的误差随步长变化。其他函数与数值精度应重新选择步长和容差。`
+    : `跨越 ReLU 折点 z=0 时：中心差分恒得 0.5，而次梯度约定为 0，相对误差恒定为 1.00（完全失效），因此梯度检验必须避开折点！`;
+}
+["gc-mode", "gceps"].forEach(id => $(id).addEventListener("change", renderGradCheck));
+$("gceps").addEventListener("input", renderGradCheck);
+
+/* ==================== TAB 4: OPTIMIZERS, CLIPPING, LR ==================== */
+function formatLoss(lv) {
+  if (!Number.isFinite(lv)) return "∞ (溢出发散)";
+  if (lv >= 1e4 || (lv > 0 && lv < 1e-3)) return lv.toExponential(2);
+  return lv.toFixed(4);
+}
+function renderOptimizers() {
+  const kappa = +$("ok").value, lr = +$("olr").value, steps = +$("ostep").value;
+  $("v-ok").textContent = kappa;
+  $("v-olr").textContent = lr.toFixed(2);
+  $("v-ostep").textContent = steps;
+  const grad = (x, y) => [x, kappa * y];
+  const loss = (x, y) => {
+    const v = 0.5 * (x * x + kappa * y * y);
+    return Number.isFinite(v) ? v : Infinity;
+  };
+  const xBox = [-4.6, 1.4], yBox = [-2.0, 2.0];
+  function runOpt(kind) {
+    let x = -4.0, y = 1.4, vx = 0, vy = 0, sx = 0, sy = 0, mx = 0, my = 0;
+    const path = [[x, y]], losses = [loss(x, y)];
+    let outOfView = false, firstOutStep = null;
+    for (let t = 1; t <= steps; t++) {
+      if (!Number.isFinite(x) || !Number.isFinite(y) || Math.abs(x) > 1e150 || Math.abs(y) > 1e150) {
+        x = Infinity; y = Infinity;
+        outOfView = true;
+        if (firstOutStep === null) firstOutStep = t;
+        path.push([x, y]); losses.push(Infinity);
+        continue;
+      }
+      const [gx, gy] = grad(x, y);
+      if (kind === "GD") {
+        x -= lr * gx; y -= lr * gy;
+      } else if (kind === "Momentum") {
+        vx = 0.82 * vx + gx; vy = 0.82 * vy + gy;
+        x -= lr * 0.7 * vx; y -= lr * 0.7 * vy;
+      } else if (kind === "RMSprop") {
+        sx = 0.9 * sx + 0.1 * gx * gx; sy = 0.9 * sy + 0.1 * gy * gy;
+        x -= (lr * 2.2) * gx / (Math.sqrt(sx) + 1e-8);
+        y -= (lr * 2.2) * gy / (Math.sqrt(sy) + 1e-8);
+      } else {
+        mx = 0.9 * mx + 0.1 * gx; my = 0.9 * my + 0.1 * gy;
+        sx = 0.99 * sx + 0.01 * gx * gx; sy = 0.99 * sy + 0.01 * gy * gy;
+        const mxh = mx / (1 - Math.pow(0.9, t)), myh = my / (1 - Math.pow(0.9, t));
+        const sxh = sx / (1 - Math.pow(0.99, t)), syh = sy / (1 - Math.pow(0.99, t));
+        x -= (lr * 3.0) * mxh / (Math.sqrt(sxh) + 1e-8);
+        y -= (lr * 3.0) * myh / (Math.sqrt(syh) + 1e-8);
+      }
+      if (x < xBox[0] || x > xBox[1] || y < yBox[0] || y > yBox[1] || !Number.isFinite(x) || !Number.isFinite(y)) {
+        outOfView = true;
+        if (firstOutStep === null) firstOutStep = t;
+      }
+      path.push([x, y]); losses.push(loss(x, y));
+    }
+    const finalLoss = losses[losses.length - 1];
+    const diverged = !Number.isFinite(finalLoss) || (kind === "GD" && Math.abs(1 - kappa * lr) > 1 + 1e-12);
+    return { path, losses, outOfView, firstOutStep, finalLoss, diverged };
+  }
+  const opts = [
+    { k: "GD", mult: "1.0η", col: COLORS.red },
+    { k: "Momentum", mult: "0.7η", col: COLORS.amber },
+    { k: "RMSprop", mult: "2.2η", col: COLORS.blue },
+    { k: "Adam", mult: "3.0η", col: COLORS.teal }
+  ];
+  const res = opts.map(o => ({ ...o, ...runOpt(o.k) }));
+
+  const c1 = $("c-opt"), ctx1 = clearCanvas(c1);
+  const pad1 = { l: 48, r: 20, t: 24, b: 36 };
+  const p1 = drawAxes(ctx1, pad1, c1.width, c1.height, xBox[0], xBox[1], yBox[0], yBox[1], "平坦轴 w₁", "陡峭轴 w₂");
+  ctx1.save();
+  ctx1.beginPath(); ctx1.rect(pad1.l, pad1.t, p1.pw, p1.ph); ctx1.clip();
+  ctx1.strokeStyle = "#E4D7C0"; ctx1.lineWidth = 1;
+  [0.5, 2, 6, 14, 28].forEach(lv => {
+    const rx = Math.sqrt(2 * lv), ry = Math.sqrt(2 * lv / kappa);
+    ctx1.beginPath();
+    for (let a = 0; a <= 80; a++) {
+      const th = a / 80 * Math.PI * 2;
+      const px = p1.tx(rx * Math.cos(th)), py = p1.ty(ry * Math.sin(th));
+      if (a === 0) ctx1.moveTo(px, py); else ctx1.lineTo(px, py);
+    }
+    ctx1.stroke();
+  });
+  res.forEach(r => {
+    ctx1.strokeStyle = r.col; ctx1.lineWidth = 2.1; ctx1.beginPath();
+    let started = false;
+    r.path.forEach(([x, y]) => {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      const px = p1.tx(Math.max(-1e4, Math.min(1e4, x))), py = p1.ty(Math.max(-1e4, Math.min(1e4, y)));
+      if (!started) { ctx1.moveTo(px, py); started = true; } else ctx1.lineTo(px, py);
+    });
+    ctx1.stroke();
+    const last = r.path[r.path.length - 1];
+    if (Number.isFinite(last[0]) && Number.isFinite(last[1]) && last[0] >= xBox[0] && last[0] <= xBox[1] && last[1] >= yBox[0] && last[1] <= yBox[1]) {
+      ctx1.fillStyle = r.col; ctx1.beginPath(); ctx1.arc(p1.tx(last[0]), p1.ty(last[1]), 4.5, 0, Math.PI * 2); ctx1.fill();
+    }
+  });
+  ctx1.restore();
+  res.forEach((r, idx) => {
+    ctx1.fillStyle = r.col; ctx1.font = "bold 11.5px sans-serif"; ctx1.textAlign = "left";
+    ctx1.fillText(`${r.k}${r.outOfView ? "↑出界" : ""}`, 54 + idx * 124, 16);
+  });
+
+  const c2 = $("c-opt-loss"), ctx2 = clearCanvas(c2);
+  const pad2 = { l: 54, r: 20, t: 24, b: 36 };
+  const yLogMin = -4, yLogMax = 3;
+  const p2 = drawAxes(ctx2, pad2, c2.width, c2.height, 0, steps, yLogMin, yLogMax, "迭代步数 t", "log₁₀(真实损失 L)");
+  ctx2.save();
+  ctx2.beginPath(); ctx2.rect(pad2.l, pad2.t, p2.pw, p2.ph); ctx2.clip();
+  res.forEach(r => {
+    ctx2.strokeStyle = r.col; ctx2.lineWidth = 2.2; ctx2.beginPath();
+    let started = false;
+    r.losses.forEach((lv, i) => {
+      const yv = Number.isFinite(lv) ? Math.log10(Math.max(1e-6, lv)) : 99;
+      const py = p2.ty(Math.max(yLogMin - 1, Math.min(yLogMax + 2, yv)));
+      if (!started) { ctx2.moveTo(p2.tx(i), py); started = true; } else ctx2.lineTo(p2.tx(i), py);
+    });
+    ctx2.stroke();
+  });
+  ctx2.restore();
+  let divOffset = 0;
+  res.forEach(r => {
+    if (r.diverged) {
+      ctx2.fillStyle = r.col; ctx2.font = "bold 11.5px PingFang SC, sans-serif"; ctx2.textAlign = "left";
+      ctx2.fillText(`↑ ${r.k} 发散：第 ${steps} 步 L = ${formatLoss(r.finalLoss)}`, pad2.l + 8, pad2.t + 16 + divOffset * 16);
+      divOffset++;
+    }
+  });
+
+  $("kpi-opt").innerHTML = res.map(r => `
+    <div class="kpi ${r.diverged ? "red" : ""}">
+      <div class="k">${r.k}（步长 ${r.mult}）</div>
+      <div class="v">${formatLoss(r.finalLoss)}${r.diverged ? " · 发散" : (r.outOfView ? " · 曾出界" : "")}</div>
+    </div>
+  `).join("");
+  const factor = 1 - kappa * lr;
+  const magnitude = Math.abs(factor);
+  let gdBehavior = "绝对值小于 1，GD 在该轴衰减";
+  if (magnitude > 1 + 1e-12) gdBehavior = "绝对值大于 1，GD 在该轴发散";
+  else if (Math.abs(magnitude - 1) < 1e-12) gdBehavior = "绝对值等于 1，GD 在该轴等幅振荡";
+  $("note-opt").textContent = `κ=${kappa}、η=${lr.toFixed(2)} 时，GD 陡壁轴每步乘 1−κη=${factor.toFixed(2)}，${gdBehavior}。上表报告各法第 ${steps} 步的实际损失。`;
+}
+["ok", "olr", "ostep"].forEach(id => $(id).addEventListener("input", renderOptimizers));
+
+function renderClip() {
+  const g1 = +$("cg1").value, g2 = +$("cg2").value, th = +$("cth").value;
+  $("v-cg1").textContent = g1.toFixed(1);
+  $("v-cg2").textContent = g2.toFixed(1);
+  $("v-cth").textContent = th.toFixed(2);
+  const norm = Math.hypot(g1, g2);
+  const vClip = [Math.max(-th, Math.min(th, g1)), Math.max(-th, Math.min(th, g2))];
+  const scale = norm > th ? th / norm : 1;
+  const nClip = [g1 * scale, g2 * scale];
+  const angOrig = Math.atan2(g2, g1), angVal = Math.atan2(vClip[1], vClip[0]);
+  let diffDeg = Math.abs((angOrig - angVal) * 180 / Math.PI);
+  if (diffDeg > 180) diffDeg = 360 - diffDeg;
+
+  const c = $("c-clip"), ctx = clearCanvas(c);
+  const { tx, ty } = drawAxes(ctx, { l: 48, r: 20, t: 18, b: 34 }, c.width, c.height, -6.5, 6.5, -6.5, 6.5, "梯度分量 g₁", "g₂");
+  // Square box [-th, th]
+  ctx.strokeStyle = COLORS.amber; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]);
+  ctx.strokeRect(tx(-th), ty(th), tx(th) - tx(-th), ty(-th) - ty(th));
+  ctx.setLineDash([]);
+  // Circle radius th
+  ctx.strokeStyle = COLORS.teal; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  for (let a = 0; a <= 80; a++) {
+    const t = a / 80 * Math.PI * 2;
+    const px = tx(th * Math.cos(t)), py = ty(th * Math.sin(t));
+    if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  function arrow(x, y, col, w, lbl) {
+    ctx.strokeStyle = col; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(tx(0), ty(0)); ctx.lineTo(tx(x), ty(y)); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(tx(x), ty(y), 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "bold 11px sans-serif"; ctx.textAlign = "left"; ctx.fillText(lbl, tx(x) + 6, ty(y) - 4);
+  }
+  arrow(g1, g2, COLORS.red, 2.2, `原梯度 ‖g‖=${norm.toFixed(2)}`);
+  arrow(vClip[0], vClip[1], COLORS.amber, 2.4, "按值裁剪");
+  arrow(nClip[0], nClip[1], COLORS.teal, 2.6, "L2 范数裁剪");
+  const valuePair = vClip.map(v => v.toFixed(3)).join(", ");
+  const normPair = nClip.map(v => v.toFixed(3)).join(", ");
+  $("note-clip").textContent = norm < 1e-10 ? "当前梯度为零。两种裁剪均返回 (0, 0)，方向角无定义。" : `‖g‖=${norm.toFixed(3)}，阈值 ${th.toFixed(2)}。逐坐标裁剪得到 (${valuePair})，偏转 ${diffDeg.toFixed(1)}°；全局范数裁剪将原梯度乘以 ${scale.toFixed(3)}，得到 (${normPair})，方向保持。`;
+}
+["cg1", "cg2", "cth"].forEach(id => $(id).addEventListener("input", renderClip));
+
+function renderLRS() {
+  const lr0 = +$("lr0").value, wu = +$("lrw").value, T = 60;
+  $("v-lr0").textContent = lr0.toFixed(3);
+  $("v-lrw").textContent = wu;
+  const c = $("c-lrs"), ctx = clearCanvas(c);
+  const { tx, ty } = drawAxes(ctx, { l: 58, r: 20, t: 22, b: 36 }, c.width, c.height, 0, T, 0, lr0 * 1.15, "训练轮次 Epoch", "学习率 η_t");
+  const scheds = [
+    { name: "常数", col: COLORS.slate, fn: t => lr0 },
+    { name: "阶跃衰减", col: COLORS.amber, fn: t => lr0 * Math.pow(0.5, Math.floor(t / 20)) },
+    { name: "余弦退火", col: COLORS.blue, fn: t => 0.05 * lr0 + 0.5 * 0.95 * lr0 * (1 + Math.cos(Math.PI * t / T)) },
+    { name: "Warm-up + 余弦", col: COLORS.teal, fn: t => t < wu ? lr0 * (t + 1) / wu : 0.05 * lr0 + 0.5 * 0.95 * lr0 * (1 + Math.cos(Math.PI * (t - wu) / (T - wu))) }
+  ];
+  scheds.forEach((s, idx) => {
+    ctx.strokeStyle = s.col; ctx.lineWidth = 2.2; ctx.beginPath();
+    for (let t = 0; t <= T; t++) {
+      const y = s.fn(t);
+      if (t === 0) ctx.moveTo(tx(t), ty(y)); else ctx.lineTo(tx(t), ty(y));
+    }
+    ctx.stroke();
+    ctx.fillStyle = s.col; ctx.font = "bold 11.5px PingFang SC, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(s.name, 66 + idx * 116, 15);
+  });
+}
+["lr0", "lrw"].forEach(id => $(id).addEventListener("input", renderLRS));
+
+/* ==================== TAB 5: REGULARIZATION & NORMALIZATION ==================== */
+function renderES() {
+  const pat = +$("esp").value, ov = +$("eso").value, T = 50;
+  $("v-esp").textContent = pat;
+  $("v-eso").textContent = ov.toFixed(1);
+  const tr = [], va = [];
+  let bestEp = 0, bestVal = 1e9, stopEp = T;
+  for (let e = 1; e <= T; e++) {
+    const tLoss = 0.015 + 0.032 * Math.exp(-e / 11);
+    const vLoss = 0.020 + 0.028 * Math.exp(-e / 7.5) + 0.00018 * ov * Math.pow(Math.max(0, e - 10), 1.45);
+    tr.push(tLoss); va.push(vLoss);
+    if (stopEp === T) {
+      if (vLoss < bestVal) { bestVal = vLoss; bestEp = e; }
+      if (e - bestEp >= pat) stopEp = e;
+    }
+  }
+  const c = $("c-es"), ctx = clearCanvas(c);
+  const yMin = Math.min(...tr, ...va) * 0.94, yMax = Math.max(...tr, ...va) * 1.04;
+  const { tx, ty } = drawAxes(ctx, { l: 56, r: 20, t: 22, b: 36 }, c.width, c.height, 1, T, yMin, yMax, "Epoch", "评估模式 MSE");
+  function trace(values, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    values.slice(0, stopEp).forEach((v, i) => i === 0 ? ctx.moveTo(tx(1), ty(v)) : ctx.lineTo(tx(i + 1), ty(v)));
+    ctx.stroke();
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(tx(stopEp), ty(values[stopEp - 1]));
+    for (let i = stopEp; i < values.length; i++) ctx.lineTo(tx(i + 1), ty(values[i]));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  trace(tr, COLORS.blue);
+  trace(va, COLORS.red);
+  // Mark best & stop
+  ctx.strokeStyle = COLORS.green; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(tx(bestEp), 22); ctx.lineTo(tx(bestEp), c.height - 36); ctx.stroke();
+  ctx.strokeStyle = COLORS.amber;
+  ctx.beginPath(); ctx.moveTo(tx(stopEp), 22); ctx.lineTo(tx(stopEp), c.height - 36); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = COLORS.green; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(`最佳轮 ${bestEp}`, tx(bestEp) + 4, 36);
+  ctx.fillStyle = COLORS.amber;
+  ctx.fillText(`停训轮 ${stopEp}`, tx(Math.min(stopEp, T - 7)) + 4, 54);
+  $("note-es").textContent = `验证误差在第 ${bestEp} 轮达最低 (${bestVal.toFixed(4)})，容忍 patience=${pat} 轮后于第 ${stopEp} 轮停训，直接使用这次训练时应恢复第 ${bestEp} 轮的权重和 BN 状态；股票案例另按选定轮数从头重拟合。`;
+}
+["esp", "eso"].forEach(id => $(id).addEventListener("input", renderES));
+
+const baseAct = [1.2, 0.8, 1.5, 0.6, 1.0, 1.4, 0.9, 1.1];
+let dpMask = baseAct.map(() => 1);
+function rollDropout() {
+  const p = +$("dp").value;
+  dpMask = baseAct.map(() => (Math.random() < p ? 0 : 1));
+  renderReg();
+}
+function renderReg() {
+  const p = +$("dp").value, ratio = +$("awr").value;
+  $("v-dp").textContent = p.toFixed(2);
+  $("v-awr").textContent = ratio;
+  const pKeep = 1 - p;
+  const scaled = baseAct.map((v, i) => dpMask[i] ? v / pKeep : 0);
+  const meanOrig = baseAct.reduce((a, b) => a + b, 0) / baseAct.length;
+  const meanDrop = scaled.reduce((a, b) => a + b, 0) / scaled.length;
+
+  const c = $("c-reg"), ctx = clearCanvas(c), mid = c.width / 2;
+  // Left: Dropout bars
+  const pL = drawAxes(ctx, { l: 42, r: mid + 14, t: 28, b: 34 }, c.width, c.height, 0, 8, 0, Math.max(...baseAct) / pKeep * 1.10, "隐藏单元 j", "激活值");
+  ctx.fillStyle = COLORS.ink; ctx.font = "bold 12px PingFang SC, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(`Dropout 反向缩放 (÷${pKeep.toFixed(2)})`, 42 + pL.pw / 2, 16);
+  baseAct.forEach((v, i) => {
+    const x = pL.tx(i + 0.15), bw = pL.pw / 22;
+    ctx.fillStyle = "rgba(47,93,138,0.45)";
+    ctx.fillRect(x, pL.ty(v), bw, pL.ty(0) - pL.ty(v));
+    ctx.fillStyle = dpMask[i] ? COLORS.teal : COLORS.red;
+    ctx.fillRect(x + bw + 2, pL.ty(scaled[i]), bw, pL.ty(0) - pL.ty(scaled[i]));
+  });
+  // Right: Adam+L2 vs AdamW decay on w1 (high grad variance) vs w2 (low grad variance)
+  const pR = drawAxes(ctx, { l: mid + 46, r: 16, t: 28, b: 54 }, c.width, c.height, 0, 2, 0, 1.15, "参数轴", "相对衰减力度", { yLabelX: mid + 14 });
+  ctx.fillStyle = COLORS.ink; ctx.font = "bold 12px PingFang SC, sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("Adam+L2 vs AdamW 衰减比", mid + 46 + pR.pw / 2, 16);
+  const adamL2 = [1 / Math.sqrt(ratio), 1.0];
+  const adamW = [1.0, 1.0];
+  ["高梯度轴 w₁", "低梯度轴 w₂"].forEach((lbl, i) => {
+    const cx = pR.tx(i + 0.5), bw = pR.pw / 6;
+    ctx.fillStyle = COLORS.amber; ctx.fillRect(cx - bw - 2, pR.ty(adamL2[i]), bw, pR.ty(0) - pR.ty(adamL2[i]));
+    ctx.fillStyle = COLORS.teal; ctx.fillRect(cx + 2, pR.ty(adamW[i]), bw, pR.ty(0) - pR.ty(adamW[i]));
+    ctx.fillStyle = COLORS.ink; ctx.font = "11px PingFang SC, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(lbl, cx, c.height - 22);
+  });
+  $("note-reg").textContent = `eval 均值 ${meanOrig.toFixed(2)}，本次 train 掩码后均值 ${meanDrop.toFixed(2)}（期望严格相等）；固定 v₁/v₂=${ratio} 时，除以 √v 后，第一轴惩罚步长度为第二轴的 ${(100 / Math.sqrt(ratio)).toFixed(0)}%。AdamW 的独立衰减步在两轴等长，实际步长还要乘 η·wd。`;
+}
+$("dp").addEventListener("input", rollDropout);
+$("dp-roll").addEventListener("click", rollDropout);
+$("awr").addEventListener("input", renderReg);
+
+const NORM_INFO = {
+  BN: "Batch Norm：同一通道跨所有样本 N 与位置 L 统计均值方差（同色跨 4 个样本卡片）。小批量不稳且推理须冻结运行统计量。",
+  LN: "Layer Norm：本图指定 normalized_shape=(C,L)，每个样本一组。Transformer 的输入若为 (N,T,D)，常用 LayerNorm(D)，每个 token 分别跨特征维 D 统计。",
+  IN: "Instance Norm：每个样本、每个通道独立沿位置 L 统计（每行独立一色），常用于图像风格迁移。",
+  GN: "Group Norm：单样本内把通道分成 G=2 组独立统计（每张样本卡片分上下两色），兼顾小批量视觉任务稳定性。"
+};
+const PALETTE = ["#35665F", "#974F4E", "#2F5D8A", "#A66E38", "#7A4D8B", "#2E6B3A", "#5C6B73", "#B56576", "#3D5A80", "#6D597A", "#4A7C59", "#B07D62", "#3A6EA5", "#8F3985", "#2B9348", "#BC6C25"];
+function renderNorm(kind) {
+  document.querySelectorAll(".norm-btn").forEach(b => b.classList.toggle("primary", b.dataset.norm === kind));
+  let html = "";
+  for (let n = 0; n < 4; n++) {
+    html += `<div class="slice-box"><div class="slice-title">样本 N=${n + 1} (行=C, 列=L)</div><div class="cells-4x4">`;
+    for (let c = 0; c < 4; c++) {
+      for (let l = 0; l < 4; l++) {
+        let gid = 0;
+        if (kind === "BN") gid = c;
+        else if (kind === "LN") gid = n;
+        else if (kind === "IN") gid = (n * 4 + c) % 16;
+        else gid = n * 2 + Math.floor(c / 2);
+        html += `<div class="cell" style="background:${PALETTE[gid % PALETTE.length]}">G${gid + 1}</div>`;
+      }
+    }
+    html += "</div></div>";
+  }
+  $("norm-grid").innerHTML = html;
+  $("note-norm").textContent = NORM_INFO[kind];
+}
+document.querySelectorAll(".norm-btn").forEach(b => b.addEventListener("click", () => renderNorm(b.dataset.norm)));
+
+/* ==================== TAB 6: REAL A-SHARE EMPIRICAL LAB ==================== */
+const STOCK_MODELS = ["MLP_regularized", "RF", "OLS", "Ridge", "MLP_deep", "MLP_shallow", "EP_OLS"];
+let activeStockModels = new Set(["MLP_regularized", "RF", "OLS", "EP_OLS"]);
+
+function initStockChks() {
+  const wrap = $("stock-chks");
+  wrap.innerHTML = STOCK_MODELS.map(m => `
+    <label><input type="checkbox" value="${m}" ${activeStockModels.has(m) ? "checked" : ""}>
+      <span class="dot" style="background:${MODEL_COLORS[m]}"></span>${m}
+    </label>`).join("");
+  wrap.querySelectorAll("input").forEach(inp => {
+    inp.addEventListener("change", () => {
+      if (inp.checked) activeStockModels.add(inp.value); else activeStockModels.delete(inp.value);
+      renderStockOverview();
+    });
+  });
+}
+
+function statsArr(arr) {
+  const n = arr.length, mean = arr.reduce((a, b) => a + b, 0) / n;
+  const variance = arr.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (n - 1);
+  return { mean, std: Math.sqrt(variance), min: Math.min(...arr), max: Math.max(...arr), pos: arr.filter(x => x > 0).length };
+}
+
+function renderStockOverview() {
+  // 1. Scatter: MSE vs Mean Rank IC
+  const c1 = $("c-scatter"), ctx1 = clearCanvas(c1);
+  const valid = REAL_DATA.model_metrics.filter(d => d.mse !== null && d.mean_rank_ic !== null);
+  const p1 = drawAxes(ctx1, { l: 56, r: 24, t: 24, b: 36 }, c1.width, c1.height, 0.02032, 0.02048, 0.045, 0.10, "测试期 MSE（越左越低）", "平均 Rank IC（越高越好）");
+  valid.forEach(d => {
+    const x = p1.tx(d.mse), y = p1.ty(d.mean_rank_ic);
+    const active = activeStockModels.has(d.model);
+    ctx1.fillStyle = MODEL_COLORS[d.model] || COLORS.ink;
+    ctx1.globalAlpha = active ? 1 : 0.25;
+    ctx1.beginPath(); ctx1.arc(x, y, active ? 7 : 5, 0, Math.PI * 2); ctx1.fill();
+    ctx1.font = active ? "bold 11.5px Menlo, sans-serif" : "10.5px Menlo, sans-serif";
+    ctx1.textAlign = d.mse > 0.02042 ? "right" : "left";
+    ctx1.fillText(d.model, x + (d.mse > 0.02042 ? -9 : 9), y + 4);
+    ctx1.globalAlpha = 1;
+  });
+
+  // 2. Monthly Rank IC line chart
+  const c2 = $("c-monthly"), ctx2 = clearCanvas(c2);
+  const months = REAL_DATA.months;
+  const p2 = drawAxes(ctx2, { l: 52, r: 18, t: 24, b: 36 }, c2.width, c2.height, 0, months.length - 1, -0.45, 0.38, "2023-01 至 2025-12（36 个月）", "逐月 Rank IC");
+  ctx2.strokeStyle = "#8C7D70"; ctx2.setLineDash([4, 4]);
+  ctx2.beginPath(); ctx2.moveTo(p2.tx(0), p2.ty(0)); ctx2.lineTo(p2.tx(months.length - 1), p2.ty(0)); ctx2.stroke();
+  ctx2.setLineDash([]);
+  STOCK_MODELS.forEach(m => {
+    if (!activeStockModels.has(m)) return;
+    const arr = REAL_DATA.monthly[m].rank_ic;
+    ctx2.strokeStyle = MODEL_COLORS[m]; ctx2.lineWidth = m === "MLP_regularized" ? 2.6 : 1.9;
+    ctx2.beginPath();
+    arr.forEach((v, i) => i === 0 ? ctx2.moveTo(p2.tx(i), p2.ty(v)) : ctx2.lineTo(p2.tx(i), p2.ty(v)));
+    ctx2.stroke();
+  });
+
+  // 3. Table (all 9 models including EP_score & FrozenMean with strict口径)
+  let html = `<thead><tr><th>模型</th><th class="num">预测 / 可评</th><th class="num">测试 MSE</th><th class="num">平均 Rank IC</th><th class="num">月度标准差</th><th class="num">正 Rank IC 月数</th><th class="num">最低 / 最高月</th></tr></thead><tbody>`;
+  const orderTbl = ["MLP_regularized", "OLS", "RF", "MLP_deep", "Ridge", "MLP_shallow", "EP_OLS", "FrozenMean", "EP_score"];
+  const byModel = Object.fromEntries(REAL_DATA.model_metrics.map(d => [d.model, d]));
+  orderTbl.forEach(m => {
+    const d = byModel[m];
+    if (!d) return;
+    const mon = REAL_DATA.monthly[d.model];
+    const validRic = mon ? mon.rank_ic.filter(x => x !== null && Number.isFinite(x)) : [];
+    const st = validRic.length ? statsArr(validRic) : null;
+    const mseTxt = d.mse !== null ? d.mse.toFixed(6) : "—（仅排序）";
+    const ricTxt = d.mean_rank_ic !== null ? d.mean_rank_ic.toFixed(4) : "无定义";
+    const posTxt = st ? `${st.pos} / ${d.n_rank_ic_months}` : "无定义 (0 月)";
+    html += `<tr>
+      <td><span class="dot" style="background:${MODEL_COLORS[d.model] || "#888"};margin-right:6px;"></span><b>${d.model}</b></td>
+      <td class="num">${d.n_predict.toLocaleString()} / ${d.n_evaluable.toLocaleString()}</td>
+      <td class="num">${mseTxt}</td>
+      <td class="num">${ricTxt}</td>
+      <td class="num">${st ? st.std.toFixed(4) : "—"}</td>
+      <td class="num">${posTxt}</td>
+      <td class="num">${st ? `${st.min.toFixed(3)} / ${st.max.toFixed(3)}` : "—"}</td>
+    </tr>`;
+  });
+  html += "</tbody>";
+  $("tbl-stock").innerHTML = html;
+}
+
+function renderCurves() {
+  const mod = $("cv-model").value, d = REAL_DATA.curves[mod];
+  const c = $("c-curves"), ctx = clearCanvas(c);
+  const allY = d.train_eval.concat(d.val_eval);
+  const yMin = Math.min(...allY) - 0.0003, yMax = Math.max(...allY) + 0.0003;
+  const p = drawAxes(ctx, { l: 64, r: 18, t: 24, b: 36 }, c.width, c.height, 1, d.stop_epoch, yMin, yMax, "Epoch (仅入选配置 initial_train)", "统一 eval 模式 MSE");
+  ctx.strokeStyle = COLORS.blue; ctx.lineWidth = 2.0; ctx.setLineDash([5, 3]); ctx.beginPath();
+  d.epochs.forEach((ep, i) => i === 0 ? ctx.moveTo(p.tx(ep), p.ty(d.train_eval[i])) : ctx.lineTo(p.tx(ep), p.ty(d.train_eval[i]))); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = MODEL_COLORS[mod]; ctx.lineWidth = 2.5; ctx.beginPath();
+  d.epochs.forEach((ep, i) => i === 0 ? ctx.moveTo(p.tx(ep), p.ty(d.val_eval[i])) : ctx.lineTo(p.tx(ep), p.ty(d.val_eval[i]))); ctx.stroke();
+  ctx.strokeStyle = COLORS.green; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(p.tx(d.best_epoch), 24); ctx.lineTo(p.tx(d.best_epoch), c.height - 36); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = COLORS.green; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText(`最佳轮 ${d.best_epoch} (val=${d.min_val_mse.toFixed(6)})`, p.tx(Math.min(d.best_epoch, Math.max(1, d.stop_epoch - 12))) + 4, 38);
+
+  let tbl = `<thead><tr><th>入选配置</th><th class="num">参数</th><th class="num">最佳轮</th><th class="num">停训轮</th><th class="num">重拟合</th><th class="num">验证 MSE</th></tr></thead><tbody>`;
+  ["MLP_shallow", "MLP_deep", "MLP_regularized"].forEach(m => {
+    const cv = REAL_DATA.curves[m];
+    const hl = m === mod ? ' style="background:#F7EFE0;"' : "";
+    tbl += `<tr${hl}><td><b>${cv.candidate_id}</b></td><td class="num">${cv.n_params.toLocaleString()}</td><td class="num">${cv.best_epoch}</td><td class="num">${cv.stop_epoch}</td><td class="num">${cv.refit_epoch}</td><td class="num">${cv.min_val_mse.toFixed(6)}</td></tr>`;
+  });
+  tbl += "</tbody>";
+  $("tbl-curves").innerHTML = tbl;
+  $("note-curves").textContent = `${d.candidate_id}（每 epoch 唯一对应一条记录，共 ${d.epochs.length} 轮）：验证 MSE 在第 ${d.best_epoch} 轮达最低 (${d.min_val_mse.toFixed(6)})，容忍 patience=10 轮后于第 ${d.stop_epoch} 轮停训；最终重拟合固定训练 ${d.refit_epoch} 轮。`;
+}
+$("cv-model").addEventListener("change", renderCurves);
+
+function renderTuning() {
+  const c = $("c-tuning"), ctx = clearCanvas(c);
+  const order = ["RF", "MLP_regularized", "Ridge", "OLS", "MLP_shallow", "MLP_deep", "FrozenMean", "EP_OLS"];
+  const labels = ["RF(36)", "MLP_reg(8)", "Ridge(19)", "OLS(1)", "MLP_sh(4)", "MLP_dp(4)", "Frozen(1)", "EP_OLS(1)"];
+  const allMse = REAL_DATA.tuning.map(d => d.val_mse);
+  const yMin = Math.min(...allMse) - 0.00003, yMax = Math.max(...allMse) + 0.00003;
+  const p = drawAxes(ctx, { l: 68, r: 16, t: 24, b: 48 }, c.width, c.height, -0.5, order.length - 0.5, yMin, yMax, "74 条具收益 MSE 候选（总 75 条，EP_score 仅排序）", "验证期 MSE", { hideXTicks: true });
+  order.forEach((m, i) => {
+    const pts = REAL_DATA.tuning.filter(d => d.model === m);
+    pts.forEach((pt, j) => {
+      const jit = pts.length > 1 ? ((j / (pts.length - 1)) - 0.5) * 0.42 : 0;
+      const x = p.tx(i + jit), y = p.ty(pt.val_mse);
+      ctx.fillStyle = pt.selected ? COLORS.red : (MODEL_COLORS[m] || COLORS.teal);
+      ctx.globalAlpha = pt.selected ? 1.0 : 0.6;
+      ctx.beginPath(); ctx.arc(x, y, pt.selected ? 5.5 : 3.6, 0, Math.PI * 2); ctx.fill();
+      if (pt.selected) { ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.2; ctx.stroke(); }
+      ctx.globalAlpha = 1.0;
+    });
+    ctx.fillStyle = COLORS.ink; ctx.font = "10px Menlo, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(labels[i], p.tx(i), c.height - 22);
+  });
+}
+
+function renderSeeds() {
+  const c = $("c-seeds"), ctx = clearCanvas(c);
+  const mods = ["MLP_shallow", "MLP_deep", "MLP_regularized"];
+  const p = drawAxes(ctx, { l: 56, r: 22, t: 26, b: 50 }, c.width, c.height, 0, 3, 0.068, 0.088, "固定入选配置 × 3 个种子（9 条测试结果）", "测试期平均 Rank IC", { hideXTicks: true });
+  const seedCols = { 42: COLORS.ink, 43: COLORS.teal, 44: COLORS.amber };
+  mods.forEach((m, mi) => {
+    const rows = REAL_DATA.seeds.filter(s => s.model === m).sort((a, b) => a.seed - b.seed);
+    rows.forEach((r, si) => {
+      const cx = p.tx(mi + 0.25 + si * 0.25), bw = p.pw / 15;
+      ctx.fillStyle = seedCols[r.seed];
+      ctx.fillRect(cx - bw / 2, p.ty(r.rank_ic), bw, p.ty(0.068) - p.ty(r.rank_ic));
+      ctx.fillStyle = COLORS.ink; ctx.font = "10.5px Menlo, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(r.rank_ic.toFixed(3), cx, p.ty(r.rank_ic) - 5);
+    });
+    ctx.fillStyle = COLORS.ink; ctx.font = "bold 12px Menlo, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(m, p.tx(mi + 0.5), c.height - 24);
+  });
+  [42, 43, 44].forEach((sd, i) => {
+    ctx.fillStyle = seedCols[sd]; ctx.fillRect(66 + i * 110, 8, 12, 12);
+    ctx.fillStyle = COLORS.ink; ctx.font = "12px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(`seed ${sd}${sd === 42 ? " (主)" : ""}`, 82 + i * 110, 18);
+  });
+}
+
+function fmtDate8(s) {
+  return s && s.length === 8 ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : (s || "—");
+}
+function initExamples() {
+  const uniq = [];
+  const seen = new Set();
+  REAL_DATA.examples.forEach(e => {
+    if (!seen.has(e.row_key)) { seen.add(e.row_key); uniq.push(e); }
+  });
+  $("ex-stock").innerHTML = uniq.map(e => `<option value="${e.row_key}">${e.ym} · ${e.name} (${e.ts_code})</option>`).join("");
+  $("ex-stock").addEventListener("change", renderExample);
+  $("ex-model").addEventListener("change", renderExample);
+  renderExample();
+}
+function renderExample() {
+  const rk = $("ex-stock").value, mod = $("ex-model").value;
+  const ex = REAL_DATA.examples.find(e => e.row_key === rk && e.model === mod) || REAL_DATA.examples[0];
+  const c = $("c-ex"), ctx = clearCanvas(c);
+  const h1 = ex.h1 || [];
+  const maxH = Math.max(0.5, ...h1.map(Math.abs));
+  const p = drawAxes(ctx, { l: 48, r: 18, t: 24, b: 34 }, c.width, c.height, 0, Math.max(1, h1.length), 0, maxH * 1.15, `第一隐藏层激活分布 (${h1.length} 单元)`, "激活值 h₁");
+  const bw = Math.max(4, p.pw / Math.max(1, h1.length) * 0.72);
+  h1.forEach((v, i) => {
+    ctx.fillStyle = v > 0 ? COLORS.teal : "#D9CBB6";
+    ctx.fillRect(p.tx(i + 0.14), p.ty(v), bw, p.ty(0) - p.ty(v));
+  });
+  const meanH1 = h1.length ? h1.reduce((a, b) => a + Math.abs(b), 0) / h1.length : 0;
+  const meanH2 = ex.h2 && ex.h2.length ? ex.h2.reduce((a, b) => a + Math.abs(b), 0) / ex.h2.length : null;
+  const zeroPct = h1.length ? (100 * h1.filter(v => v === 0).length / h1.length).toFixed(0) : "0";
+  const muF = REAL_DATA.target_scaler.mu_final, sigF = REAL_DATA.target_scaler.sigma_final;
+  const invCheck = muF + sigF * ex.y_std_hat;
+  $("kpi-ex").innerHTML = `
+    <div class="kpi"><div class="k">标准化输出 ŷ_std</div><div class="v">${ex.y_std_hat.toFixed(6)}</div></div>
+    <div class="kpi"><div class="k">全精度逆还原预测 ŷ</div><div class="v">${invCheck.toFixed(6)} (${(invCheck * 100).toFixed(2)}%)</div></div>
+    <div class="kpi red"><div class="k">持有期实际收益 y</div><div class="v">${(ex.y * 100).toFixed(2)}%</div></div>
+    <div class="kpi amber"><div class="k">OLS / RF 对比预测</div><div class="v">${(ex.ols_hat * 100).toFixed(2)}% / ${(ex.rf_hat * 100).toFixed(2)}%</div></div>
+    <div class="kpi"><div class="k">h₁ 平均绝对激活（零占比）</div><div class="v">${meanH1.toFixed(3)} (${zeroPct}%)</div></div>
+    <div class="kpi"><div class="k">h₂ 平均绝对激活</div><div class="v">${meanH2 !== null ? meanH2.toFixed(4) : "无第2层"}</div></div>
+  `;
+  $("note-ex").textContent = `信号日 ${fmtDate8(ex.t_signal)} → 持有期 ${fmtDate8(ex.t_enter)} 开盘至 ${fmtDate8(ex.t_exit)} 开盘（ret_open_1m = ${(ex.y * 100).toFixed(2)}%，非信号当月收益）。用原始精度计算，式中数字已取近似：${muF.toFixed(9)} + ${sigF.toFixed(9)} × (${ex.y_std_hat.toFixed(8)}) ≈ ${invCheck.toFixed(10)}。`;
+}
+
+function renderResponse() {
+  const field = $("rp-field").value, prof = REAL_DATA.profiles[field];
+  const grid = prof.grid, mods = ["MLP_regularized", "MLP_deep", "MLP_shallow", "Ridge", "RF"];
+  const allVals = mods.flatMap(m => prof.pdp[m]).concat(prof.ice_mlp.flat());
+  const yMin = Math.min(...allVals) - 0.002, yMax = Math.max(...allVals) + 0.002;
+  const c = $("c-rp"), ctx = clearCanvas(c);
+  const p = drawAxes(ctx, { l: 58, r: 20, t: 24, b: 36 }, c.width, c.height, grid[0], grid[grid.length - 1], yMin, yMax, `${field}（5%–95% 分位取值）`, "预测收益率（联动重建）");
+  // Light ICE curves for MLP_regularized
+  ctx.strokeStyle = "rgba(151,79,78,0.18)"; ctx.lineWidth = 1.1;
+  prof.ice_mlp.forEach(ice => {
+    ctx.beginPath();
+    ice.forEach((v, i) => i === 0 ? ctx.moveTo(p.tx(grid[i]), p.ty(v)) : ctx.lineTo(p.tx(grid[i]), p.ty(v)));
+    ctx.stroke();
+  });
+  let legendX = 64;
+  mods.forEach((m, idx) => {
+    const vals = prof.pdp[m];
+    ctx.strokeStyle = MODEL_COLORS[m]; ctx.lineWidth = m === "MLP_regularized" ? 2.8 : 1.8;
+    ctx.beginPath();
+    vals.forEach((v, i) => i === 0 ? ctx.moveTo(p.tx(grid[i]), p.ty(v)) : ctx.lineTo(p.tx(grid[i]), p.ty(v)));
+    ctx.stroke();
+    ctx.fillStyle = MODEL_COLORS[m]; ctx.font = "bold 11px Menlo, sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(m, legendX, 15);
+    legendX += ctx.measureText(m).width + 18;
+  });
+  const r0 = prof.pdp.MLP_regularized[0], r1 = prof.pdp.MLP_regularized[grid.length - 1];
+  const repeated = grid.flatMap((value, index) => {
+    const quantiles = prof.quantiles.filter((q, i) => prof.grid_mapping[i] === index);
+    if (quantiles.length < 2) return [];
+    const levels = quantiles.map(q => Math.round(q * 100) + "%").join("、");
+    return [`${levels} 分位均取 ${value}`];
+  });
+  const ties = repeated.length ? `（${repeated.join("；")}）` : "";
+  $("note-rp").textContent = `${prof.quantiles.length} 个分位水平对应 ${grid.length} 个不同取值${ties}。浅红细线为正则化 MLP 的 12 条固定股票—月份记录 ICE，粗线为 256 条训练背景平均响应（PDP）：${field} 从第 5 百分位取值 ${grid[0].toFixed(2)} 升至第 95 百分位取值 ${grid[grid.length - 1].toFixed(2)} 时，MLP_regularized 平均预测由 ${(r0 * 100).toFixed(2)}% 变为 ${(r1 * 100).toFixed(2)}%。`;
+}
+$("rp-field").addEventListener("change", renderResponse);
+
+/* ==================== INIT ALL ==================== */
+renderNeuron();
+resetPerc();
+renderXor();
+renderActivations();
+renderVanishing();
+renderSoftmax();
+renderBP();
+renderGradCheck();
+renderOptimizers();
+renderClip();
+renderLRS();
+renderES();
+rollDropout();
+renderNorm("BN");
+initStockChks();
+renderStockOverview();
+renderCurves();
+renderTuning();
+renderSeeds();
+initExamples();
+renderResponse();
+
+function activateTab(tabId) {
+  const panel = $(tabId);
+  if (!panel) return;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === tabId));
+}
+
+function routeFromHash() {
+  const raw = decodeURIComponent((location.hash || "").replace(/^#/, "")).trim();
+  if (!raw) return;
+  const target = $(raw);
+  if (!target) return;
+  const panel = target.classList.contains("panel") ? target : target.closest(".panel");
+  if (panel && panel.id) {
+    activateTab(panel.id);
+  }
+  requestAnimationFrame(() => {
+    const scrollEl = target.closest(".card") || target;
+    scrollEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
+window.addEventListener("hashchange", routeFromHash);
+routeFromHash();
+</script>
+</body>
+</html>
